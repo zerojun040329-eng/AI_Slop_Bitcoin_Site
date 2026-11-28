@@ -5,6 +5,7 @@ import {
   GitCompareArrows,
   Home,
   Menu,
+  Network,
   TrendingUp,
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -17,6 +18,7 @@ interface HomeFloatingMenuProps {
 
 const PAGE_ICONS: Record<DashboardPageId, React.ComponentType<{ className?: string }>> = {
   home: Home,
+  market_overview: Network,
   derivatives: ChartCandlestick,
   long_term: TrendingUp,
   signal_analysis: GitCompareArrows,

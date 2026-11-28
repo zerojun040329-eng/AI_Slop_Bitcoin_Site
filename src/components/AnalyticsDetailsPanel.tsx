@@ -1,7 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import type {
   ExpectedMovePoint,
-  LiquidationSummary,
   MarketSnapshot,
   MaxPainAnalysis,
 } from '../types/derivatives';
@@ -11,43 +10,23 @@ import {
   formatUsd,
   formatUsdMillions,
 } from '../utils/analytics';
+import { BinanceLiquidationsPanel } from './BinanceLiquidationsPanel';
 
 interface AnalyticsDetailsPanelProps {
   snapshot: MarketSnapshot;
   expectedMoves: ExpectedMovePoint[];
   maxPain: MaxPainAnalysis;
-  liquidationSummary: LiquidationSummary;
   selectedTenor: string | null;
   onSelectTenor: (tenor: string | null) => void;
 }
-
-type LiqFilter = 'all' | 'short_above' | 'long_below';
 
 export const AnalyticsDetailsPanel: React.FC<AnalyticsDetailsPanelProps> = ({
   snapshot,
   expectedMoves,
   maxPain,
-  liquidationSummary,
   selectedTenor,
   onSelectTenor,
 }) => {
-  const [liqFilter, setLiqFilter] = useState<LiqFilter>('all');
-
-  const filteredLiqBins = useMemo(() => {
-    const sorted = [...snapshot.liquidationBins].sort((a, b) => b.midPrice - a.midPrice);
-    if (liqFilter === 'short_above') {
-      return sorted.filter((b) => b.midPrice >= snapshot.currentPrice);
-    }
-    if (liqFilter === 'long_below') {
-      return sorted.filter((b) => b.midPrice < snapshot.currentPrice);
-    }
-    // Show relevant active range around spot (+/- 28%) to keep table scannable
-    return sorted.filter(
-      (b) =>
-        b.midPrice >= snapshot.currentPrice * 0.74 &&
-        b.midPrice <= snapshot.currentPrice * 1.28,
-    );
-  }, [snapshot.liquidationBins, snapshot.currentPrice, liqFilter]);
 
   // Precompute max settlement value for inline Max Pain curve SVG
   const maxSettlement = useMemo(() => {
@@ -376,153 +355,8 @@ export const AnalyticsDetailsPanel: React.FC<AnalyticsDetailsPanelProps> = ({
         </div>
       </section>
 
-      {/* Section 3: Price-Bucketed Liquidation Table or Explicit Unsupported Notice */}
-      <section id="liquidations" className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/80 pb-3">
-          <div>
-            <h2 className="font-display text-lg font-semibold text-slate-100">
-              가격 구간별 청산 물량 분포
-            </h2>
-            <p className="mt-1 text-xs text-slate-400">
-              레버리지 미결제약정 기반의 <strong>추정 청산 유동성</strong>과 <strong>실제 청산 체결</strong>은 실제 거래소·청산 피드가 연결된 경우에만 표시됩니다.
-            </p>
-          </div>
-
-          {snapshot.liquidationSupport.supported && (
-            <div className="flex items-center gap-1 rounded-md border border-slate-800 bg-slate-900/90 p-0.5">
-              {(
-                [
-                  { id: 'all', label: '전체 주요 구간' },
-                  { id: 'short_above', label: '상방 숏 청산' },
-                  { id: 'long_below', label: '하방 롱 청산' },
-                ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setLiqFilter(tab.id)}
-                  className={`px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    liqFilter === tab.id
-                      ? 'bg-slate-800 text-slate-100'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {!snapshot.liquidationSupport.supported ? (
-          <div className="border border-slate-800/80 bg-[#0C121E] p-5 space-y-2.5 text-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-semibold text-amber-300">
-                데이터 미지원 · 실제 가격 구간별 청산 API 미연결
-              </span>
-              <span className="font-mono-tabular text-slate-500">
-                유료 파생상품 데이터 키 필요 (CoinGlass / Hyblock 등)
-              </span>
-            </div>
-            <p className="text-slate-300 leading-relaxed">
-              {snapshot.liquidationSupport.reason}
-            </p>
-            <p className="text-slate-500 leading-relaxed">
-              실제 가격별 레버리지 포지션 분포 데이터가 확보되지 않은 상태에서 임의의 청산 바나 추정치를 생성하지 않습니다.
-            </p>
-          </div>
-        ) : (
-          <>
-            {/* Summary strip (unboxed hairline grid) */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 border border-slate-800/80 bg-[#0C121E] divide-y lg:divide-y-0 lg:divide-x divide-slate-800/80">
-              <div className="p-3.5">
-                <div className="text-[11px] text-slate-400">추정 숏 청산 대기 (Estimated)</div>
-                <div className="mt-1 font-mono-tabular text-base font-semibold text-rose-300">
-                  {formatUsdMillions(liquidationSummary.totalEstimatedShortUsdM)}
-                </div>
-              </div>
-              <div className="p-3.5">
-                <div className="text-[11px] text-slate-400">추정 롱 청산 대기 (Estimated)</div>
-                <div className="mt-1 font-mono-tabular text-base font-semibold text-emerald-300">
-                  {formatUsdMillions(liquidationSummary.totalEstimatedLongUsdM)}
-                </div>
-              </div>
-              <div className="p-3.5">
-                <div className="text-[11px] text-slate-400">24h 실제 숏 청산 (Realized)</div>
-                <div className="mt-1 font-mono-tabular text-base font-semibold text-rose-400">
-                  {formatUsdMillions(liquidationSummary.totalRealizedShortUsdM)}
-                </div>
-              </div>
-              <div className="p-3.5">
-                <div className="text-[11px] text-slate-400">24h 실제 롱 청산 (Realized)</div>
-                <div className="mt-1 font-mono-tabular text-base font-semibold text-emerald-400">
-                  {formatUsdMillions(liquidationSummary.totalRealizedLongUsdM)}
-                </div>
-              </div>
-            </div>
-
-            <div className="overflow-x-auto border border-slate-800/80 bg-[#0C121E] max-h-[340px] overflow-y-auto">
-              <table className="w-full text-left border-collapse">
-                <thead className="sticky top-0 bg-[#0C121E] z-10">
-                  <tr className="border-b border-slate-800 text-[11px] font-medium text-slate-400">
-                    <th className="py-2.5 px-3">가격 구간</th>
-                    <th className="py-2.5 px-3 text-right">현재가 대비</th>
-                    <th className="py-2.5 px-3">추정 레버리지</th>
-                    <th className="py-2.5 px-3 text-right">숏 추정 (Estimated)</th>
-                    <th className="py-2.5 px-3 text-right">롱 추정 (Estimated)</th>
-                    <th className="py-2.5 px-3 text-right">숏 실제 24h (Realized)</th>
-                    <th className="py-2.5 px-3 text-right">롱 실제 24h (Realized)</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/70 text-xs">
-                  {filteredLiqBins.map((bin) => {
-                    const pctDiff = (bin.midPrice - snapshot.currentPrice) / snapshot.currentPrice;
-                    const isHighCluster =
-                      bin.estimatedShortUsdM + bin.estimatedLongUsdM >
-                      liquidationSummary.maxBinTotalUsdM * 0.58;
-                    return (
-                      <tr
-                        key={bin.priceFrom}
-                        className={
-                          isHighCluster
-                            ? 'bg-slate-800/35 text-slate-100'
-                            : 'hover:bg-slate-800/30 text-slate-300'
-                        }
-                      >
-                        <td className="py-2 px-3 font-mono-tabular">
-                          {formatUsd(bin.priceFrom, 0)} – {formatUsd(bin.priceTo, 0)}
-                        </td>
-                        <td
-                          className={`py-2 px-3 text-right font-mono-tabular ${
-                            pctDiff >= 0 ? 'text-rose-300' : 'text-emerald-300'
-                          }`}
-                        >
-                          {formatPercent(pctDiff, 1, true)}
-                        </td>
-                        <td className="py-2 px-3 font-mono-tabular text-slate-400">
-                          {bin.dominantLeverage}
-                        </td>
-                        <td className="py-2 px-3 text-right font-mono-tabular text-rose-300">
-                          {bin.estimatedShortUsdM > 0 ? formatUsdMillions(bin.estimatedShortUsdM) : '—'}
-                        </td>
-                        <td className="py-2 px-3 text-right font-mono-tabular text-emerald-300">
-                          {bin.estimatedLongUsdM > 0 ? formatUsdMillions(bin.estimatedLongUsdM) : '—'}
-                        </td>
-                        <td className="py-2 px-3 text-right font-mono-tabular text-rose-400">
-                          {bin.realizedShortUsdM > 0 ? formatUsdMillions(bin.realizedShortUsdM) : '—'}
-                        </td>
-                        <td className="py-2 px-3 text-right font-mono-tabular text-emerald-400">
-                          {bin.realizedLongUsdM > 0 ? formatUsdMillions(bin.realizedLongUsdM) : '—'}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </>
-        )}
-      </section>
+      {/* Section 3: Binance Futures Real-Time Forced Liquidations */}
+      <BinanceLiquidationsPanel currentPrice={snapshot.currentPrice} />
 
       {/* Section 4: Live Data Provenance & Quantitative Methodology */}
       <section
@@ -546,15 +380,18 @@ export const AnalyticsDetailsPanel: React.FC<AnalyticsDetailsPanelProps> = ({
               <strong className="text-slate-200">옵션 체인:</strong> {snapshot.provenance.options.provider} ·{' '}
               {snapshot.provenance.options.cadence}
             </li>
+            <li>
+              <strong className="text-slate-200">실시간 청산:</strong> Binance Futures Market WebSocket (!forceOrder@arr) · 실시간 푸시
+            </li>
           </ul>
         </div>
         <div>
           <h3 className="text-sm font-semibold text-slate-200 mb-1.5">
-            실제 관측 vs 직접 계산 vs 미지원
+            실제 관측 vs 직접 계산
           </h3>
           <p className="leading-relaxed">
-            30일 종가·현물 지수·만기별 ATM IV·행사가별 OI(<span className="font-mono-tabular text-slate-300">open_interest × contract_size</span>)는{' '}
-            <strong className="text-slate-200">실제 API 데이터</strong>이며, ±1σ 기대 변동범위와 Max Pain 정산가는 실제 옵션 데이터 기반 <strong className="text-slate-200">직접 계산치</strong>입니다. 가격별 청산 히트맵은 공개 API 미제공으로 <strong className="text-amber-300">미지원</strong> 표기합니다.
+            30일 종가·현물 지수·만기별 ATM IV·행사가별 OI(<span className="font-mono-tabular text-slate-300">open_interest × contract_size</span>)와 Binance BTCUSDT 강제청산 주문은{' '}
+            <strong className="text-slate-200">실제 API/WebSocket 데이터</strong>이며, ±1σ 기대 변동범위와 Max Pain 정산가는 실제 옵션 데이터 기반 <strong className="text-slate-200">직접 계산치</strong>입니다.
           </p>
         </div>
         <div>

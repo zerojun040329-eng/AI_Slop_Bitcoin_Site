@@ -5,6 +5,7 @@ import {
   GitCompareArrows,
   Home,
   Menu,
+  Network,
   PanelLeftClose,
   PanelLeftOpen,
   TrendingUp,
@@ -21,6 +22,7 @@ interface SidebarNavigationProps {
 
 const PAGE_ICONS: Record<DashboardPageId, React.ComponentType<{ className?: string }>> = {
   home: Home,
+  market_overview: Network,
   derivatives: ChartCandlestick,
   long_term: TrendingUp,
   signal_analysis: GitCompareArrows,

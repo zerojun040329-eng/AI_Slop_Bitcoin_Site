@@ -55,25 +55,6 @@ export interface OptionStrikeOI {
   putIv: number;
 }
 
-export type LiquidationDataType = 'estimated' | 'realized';
-
-export interface LiquidationBin {
-  priceFrom: number;
-  priceTo: number;
-  midPrice: number;
-  estimatedLongUsdM: number;
-  estimatedShortUsdM: number;
-  realizedLongUsdM: number;
-  realizedShortUsdM: number;
-  dominantLeverage: string;
-}
-
-export interface LiquidationSupportStatus {
-  supported: boolean;
-  provider: string | null;
-  reason: string;
-}
-
 export interface MarketSnapshot {
   id: string;
   name: string;
@@ -87,8 +68,6 @@ export interface MarketSnapshot {
   history30d: DailyClosePoint[];
   optionMaturities: OptionMaturityIV[];
   optionStrikesOI: OptionStrikeOI[];
-  liquidationBins: LiquidationBin[];
-  liquidationSupport: LiquidationSupportStatus;
   provenance: {
     spot: DataProvenanceItem;
     history30d: DataProvenanceItem;
@@ -153,18 +132,7 @@ export interface MaxPainAnalysis {
   curve: MaxPainCurvePoint[];
 }
 
-export interface LiquidationSummary {
-  totalEstimatedLongUsdM: number;
-  totalEstimatedShortUsdM: number;
-  totalRealizedLongUsdM: number;
-  totalRealizedShortUsdM: number;
-  peakShortCluster: LiquidationBin | null;
-  peakLongCluster: LiquidationBin | null;
-  maxBinTotalUsdM: number;
-}
-
 export interface LayerVisibility {
   showIV: boolean;
   showMaxPain: boolean;
-  showLiquidations: boolean;
 }

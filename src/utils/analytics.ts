@@ -1,7 +1,5 @@
 import type {
   ExpectedMovePoint,
-  LiquidationBin,
-  LiquidationSummary,
   MaturityMaxPainPoint,
   MaxPainAnalysis,
   MaxPainCurvePoint,
@@ -143,59 +141,6 @@ export function calculateMaxPainByMaturity(
 /**
  * Summarizes estimated vs realized liquidation liquidity above and below spot.
  */
-export function summarizeLiquidations(
-  bins: LiquidationBin[],
-  currentPrice: number,
-): LiquidationSummary {
-  let totalEstimatedLongUsdM = 0;
-  let totalEstimatedShortUsdM = 0;
-  let totalRealizedLongUsdM = 0;
-  let totalRealizedShortUsdM = 0;
-  let peakShortCluster: LiquidationBin | null = null;
-  let peakLongCluster: LiquidationBin | null = null;
-  let maxBinTotalUsdM = 0;
-
-  for (const bin of bins) {
-    totalEstimatedLongUsdM += bin.estimatedLongUsdM;
-    totalEstimatedShortUsdM += bin.estimatedShortUsdM;
-    totalRealizedLongUsdM += bin.realizedLongUsdM;
-    totalRealizedShortUsdM += bin.realizedShortUsdM;
-
-    const totalLong = bin.estimatedLongUsdM + bin.realizedLongUsdM;
-    const totalShort = bin.estimatedShortUsdM + bin.realizedShortUsdM;
-    const binTotal = totalLong + totalShort;
-    if (binTotal > maxBinTotalUsdM) {
-      maxBinTotalUsdM = binTotal;
-    }
-
-    if (bin.midPrice >= currentPrice) {
-      if (
-        !peakShortCluster ||
-        totalShort > peakShortCluster.estimatedShortUsdM + peakShortCluster.realizedShortUsdM
-      ) {
-        peakShortCluster = bin;
-      }
-    } else {
-      if (
-        !peakLongCluster ||
-        totalLong > peakLongCluster.estimatedLongUsdM + peakLongCluster.realizedLongUsdM
-      ) {
-        peakLongCluster = bin;
-      }
-    }
-  }
-
-  return {
-    totalEstimatedLongUsdM,
-    totalEstimatedShortUsdM,
-    totalRealizedLongUsdM,
-    totalRealizedShortUsdM,
-    peakShortCluster,
-    peakLongCluster,
-    maxBinTotalUsdM: Math.max(maxBinTotalUsdM, 1),
-  };
-}
-
 export function formatUsd(value: number, fractionDigits = 0): string {
   return new Intl.NumberFormat('en-US', {
     style: 'currency',

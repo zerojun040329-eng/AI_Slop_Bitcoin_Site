@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { AppLayout } from './components/layout/AppLayout';
+import { EmptyHomePage } from './components/home/EmptyHomePage';
 import { HomePage } from './components/home/HomePage';
 import { UnifiedDerivativesChart } from './components/UnifiedDerivativesChart';
 import { AnalyticsDetailsPanel } from './components/AnalyticsDetailsPanel';
@@ -21,7 +22,6 @@ import {
   calculateExpectedVolatilityMoves,
   calculateMaxPain,
   calculateMaxPainByMaturity,
-  summarizeLiquidations,
 } from './utils/analytics';
 
 export default function App() {
@@ -35,7 +35,6 @@ export default function App() {
   const [visibility, setVisibility] = useState<LayerVisibility>({
     showIV: true,
     showMaxPain: true,
-    showLiquidations: true,
   });
   const [selectedTenor, setSelectedTenor] = useState<string | null>(null);
 
@@ -43,7 +42,7 @@ export default function App() {
   const longTermState = useLongTermMarketData(activePage === 'long_term');
   const signalState = useSignalAnalysis(activePage === 'signal_analysis');
   const realTestState = useRealTest(activePage === 'real_test');
-  const marketNetworkState = useMarketNetwork(activePage === 'home');
+  const marketNetworkState = useMarketNetwork(activePage === 'market_overview');
 
   const navigateToPage = useCallback((page: DashboardPageId) => {
     const config = getNavConfig(page);
@@ -105,14 +104,6 @@ export default function App() {
     [snapshot],
   );
 
-  const liquidationSummary = useMemo(
-    () =>
-      snapshot
-        ? summarizeLiquidations(snapshot.liquidationBins, snapshot.currentPrice)
-        : null,
-    [snapshot],
-  );
-
   const handleToggleLayer = (key: keyof LayerVisibility) => {
     setVisibility((prev) => ({
       ...prev,
@@ -122,14 +113,24 @@ export default function App() {
 
   return (
     <AppLayout activePage={activePage} onSelectPage={navigateToPage}>
-      {/* Home (Main Overview) */}
+      {/* Home (Empty Shell) */}
       {visitedPages.has('home') && (
         <main
           className={activePage === 'home' ? 'flex-1 flex flex-col' : 'hidden'}
           aria-hidden={activePage !== 'home'}
         >
+          <EmptyHomePage />
+        </main>
+      )}
+
+      {/* 자산시장 개요 (기존 홈 화면 콘텐츠 이전) */}
+      {visitedPages.has('market_overview') && (
+        <main
+          className={activePage === 'market_overview' ? 'flex-1 flex flex-col' : 'hidden'}
+          aria-hidden={activePage !== 'market_overview'}
+        >
           <HomePage
-            isActive={activePage === 'home'}
+            isActive={activePage === 'market_overview'}
             overview={marketNetworkState.data}
             loading={marketNetworkState.loading}
             syncing={marketNetworkState.syncing}
@@ -156,7 +157,7 @@ export default function App() {
                 현물 지수, 30일 BTC-PERPETUAL 일봉 종가, 활성 옵션 체인(만기별 IV · 미결제약정)을 조회하고 있습니다.
               </p>
             </div>
-          ) : !snapshot || !maxPain || !liquidationSummary ? (
+          ) : !snapshot || !maxPain ? (
             <div className="flex-1 flex flex-col items-center justify-center px-5 py-24 text-center space-y-4">
               <AlertTriangle className="h-7 w-7 text-rose-400" />
               <div className="space-y-1">
@@ -214,7 +215,6 @@ export default function App() {
                 expectedMoves={expectedMoves}
                 maxPain={maxPain}
                 maturityMaxPains={maturityMaxPains}
-                liquidationSummary={liquidationSummary}
                 visibility={visibility}
                 onToggleLayer={handleToggleLayer}
                 selectedTenor={selectedTenor}
@@ -227,7 +227,6 @@ export default function App() {
                 snapshot={snapshot}
                 expectedMoves={expectedMoves}
                 maxPain={maxPain}
-                liquidationSummary={liquidationSummary}
                 selectedTenor={selectedTenor}
                 onSelectTenor={setSelectedTenor}
               />

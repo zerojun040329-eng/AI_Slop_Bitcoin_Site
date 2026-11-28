@@ -229,8 +229,6 @@ export function normalizeDeribitSnapshot(raw: DeribitBundleResponse): MarketSnap
     history30d,
     optionMaturities,
     optionStrikesOI,
-    liquidationBins: [],
-    liquidationSupport: raw.liquidationSupport,
     provenance: raw.provenance,
   };
 }

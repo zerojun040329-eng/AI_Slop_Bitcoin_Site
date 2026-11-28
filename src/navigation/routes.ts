@@ -1,5 +1,6 @@
 export type DashboardPageId =
   | 'home'
+  | 'market_overview'
   | 'derivatives'
   | 'long_term'
   | 'signal_analysis'
@@ -18,6 +19,12 @@ export const NAV_ITEMS: readonly NavItemConfig[] = [
     path: '/',
     label: 'Home',
     pageTitle: 'BTC Desk — Financial Market Analytics Platform',
+  },
+  {
+    id: 'market_overview',
+    path: '/market-overview',
+    label: '자산시장 개요',
+    pageTitle: '자산시장 개요 — BTC Desk',
   },
   {
     id: 'derivatives',
@@ -40,8 +47,8 @@ export const NAV_ITEMS: readonly NavItemConfig[] = [
   {
     id: 'real_test',
     path: '/real-test',
-    label: '실전테스트',
-    pageTitle: '실전테스트 — BTC Desk',
+    label: '장기투자전략',
+    pageTitle: '장기투자전략 — BTC Desk',
   },
 ] as const;
 
@@ -50,6 +57,8 @@ export function resolvePageFromPathname(pathname: string): DashboardPageId {
   switch (normalized) {
     case '/':
       return 'home';
+    case '/market-overview':
+      return 'market_overview';
     case '/derivatives':
       return 'derivatives';
     case '/long-term':

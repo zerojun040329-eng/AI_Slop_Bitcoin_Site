@@ -1,4 +1,4 @@
-import type { DataProvenanceItem, LiquidationSupportStatus } from '../types/derivatives';
+import type { DataProvenanceItem } from '../types/derivatives';
 
 export interface DeribitBundleResponse {
   spot: {
@@ -32,7 +32,6 @@ export interface DeribitBundleResponse {
     volume_usd?: number;
     creation_timestamp: number;
   }>;
-  liquidationSupport: LiquidationSupportStatus;
   provenance: {
     spot: DataProvenanceItem;
     history30d: DataProvenanceItem;

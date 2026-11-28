@@ -391,12 +391,6 @@ async function createServer() {
         history30d: historyRes.data,
         instruments: instRes.data,
         bookSummary: bookRes.data,
-        liquidationSupport: {
-          supported: false,
-          provider: null,
-          reason:
-            '가격 구간별 예상 청산 유동성(미결제 포지션 레버리지 히트맵)은 공개 무료 API에서 제공되지 않으며, CoinGlass 등 유료 파생상품 데이터 API 키가 필요합니다.',
-        },
         provenance: {
           spot: {
             provider: 'Deribit Public API (btc_usd index)',

@@ -4,8 +4,6 @@ import type {
   DailyClosePoint,
   ExpectedMovePoint,
   LayerVisibility,
-  LiquidationBin,
-  LiquidationSummary,
   MarketSnapshot,
   MaturityMaxPainPoint,
   MaxPainAnalysis,
@@ -22,7 +20,6 @@ interface UnifiedDerivativesChartProps {
   expectedMoves: ExpectedMovePoint[];
   maxPain: MaxPainAnalysis;
   maturityMaxPains: MaturityMaxPainPoint[];
-  liquidationSummary: LiquidationSummary;
   visibility: LayerVisibility;
   onToggleLayer: (key: keyof LayerVisibility) => void;
   selectedTenor: string | null;
@@ -61,7 +58,6 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
   expectedMoves,
   maxPain,
   maturityMaxPains,
-  liquidationSummary,
   visibility,
   onToggleLayer,
   selectedTenor,
@@ -129,19 +125,8 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
       maxDev = Math.max(maxDev, Math.abs(mp.maxPainPrice - spot) * 1.4);
     }
 
-    for (const bin of snapshot.liquidationBins) {
-      const total =
-        bin.estimatedLongUsdM +
-        bin.estimatedShortUsdM +
-        bin.realizedLongUsdM +
-        bin.realizedShortUsdM;
-      if (total > liquidationSummary.maxBinTotalUsdM * 0.22) {
-        maxDev = Math.max(maxDev, Math.abs(bin.midPrice - spot));
-      }
-    }
-
     return maxDev * 1.07;
-  }, [snapshot, expectedMoves, maxPain, maturityMaxPains, liquidationSummary.maxBinTotalUsdM]);
+  }, [snapshot, expectedMoves, maxPain, maturityMaxPains]);
 
   // Anchor pixel coordinates: Spot sits at 1/3 width and 1/2 height at default view
   const xAnchorBase = plotLeft + plotW / 3;
@@ -151,9 +136,7 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
   const yAnchor = yAnchorBase + view.panY;
 
   const leftSpanBase = Math.max(100, plotW / 3 - 22);
-  // Right zone splits into: [0D..365D IV Cone (~47% plotW)] + [Liquidation Profile (~19% plotW)]
   const coneSpanBase = plotW * 0.46;
-  const liqBarMaxWidth = Math.max(96, plotW * 0.175);
 
   const pxPerUsd = (plotH / (2 * halfSpanBase)) * view.zoomY;
 
@@ -436,38 +419,6 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
     [maturityMaxPainCoords],
   );
 
-  // Liquidation bin geometry mapped to identical Y-axis
-  const liqBarCoords = useMemo(() => {
-    const maxTotal = liquidationSummary.maxBinTotalUsdM;
-    return snapshot.liquidationBins.map((bin) => {
-      const yTop = priceToY(bin.priceTo);
-      const yBot = priceToY(bin.priceFrom);
-      const height = Math.max(2, yBot - yTop - 1);
-      const totalLong = bin.estimatedLongUsdM + bin.realizedLongUsdM;
-      const totalShort = bin.estimatedShortUsdM + bin.realizedShortUsdM;
-      const dominantSide: 'short' | 'long' = totalShort >= totalLong ? 'short' : 'long';
-      const estVal = dominantSide === 'short' ? bin.estimatedShortUsdM : bin.estimatedLongUsdM;
-      const realVal = dominantSide === 'short' ? bin.realizedShortUsdM : bin.realizedLongUsdM;
-      const totalVal = estVal + realVal;
-      const totalWidth = (totalVal / maxTotal) * liqBarMaxWidth;
-      const realWidth = (realVal / maxTotal) * liqBarMaxWidth;
-      const intensity = totalVal / maxTotal;
-      return {
-        bin,
-        yTop,
-        yMid: (yTop + yBot) / 2,
-        height,
-        dominantSide,
-        estVal,
-        realVal,
-        totalVal,
-        totalWidth,
-        realWidth,
-        intensity,
-      };
-    });
-  }, [snapshot.liquidationBins, liquidationSummary.maxBinTotalUsdM, priceToY, liqBarMaxWidth]);
-
   // Hover inspection logic
   const hoverInfo = useMemo(() => {
     if (!pointer || isDragging) return null;
@@ -536,17 +487,6 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
       }
     }
 
-    // Nearest liquidation bin at hovered price (if showLiquidations)
-    let hoveredLiq: LiquidationBin | null = null;
-    if (visibility.showLiquidations) {
-      for (const b of snapshot.liquidationBins) {
-        if (hoveredPrice >= b.priceFrom && hoveredPrice < b.priceTo) {
-          hoveredLiq = b;
-          break;
-        }
-      }
-    }
-
     return {
       x: pointer.x,
       y: pointer.y,
@@ -555,7 +495,6 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
       nearestHistory,
       nearestMaturity,
       nearestMaturityMaxPain,
-      hoveredLiq,
       inRightZone: pointer.x > xAnchor,
     };
   }, [
@@ -567,12 +506,10 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
     plotBottom,
     yToPrice,
     snapshot.currentPrice,
-    snapshot.liquidationBins,
     xAnchor,
     historyCoords,
     visibility.showIV,
     visibility.showMaxPain,
-    visibility.showLiquidations,
     conePoints,
     maturityMaxPainCoords,
   ]);
@@ -730,24 +667,6 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
               )}
               <span>Max Pain</span>
             </button>
-
-            <button
-              type="button"
-              onClick={() => onToggleLayer('showLiquidations')}
-              aria-pressed={visibility.showLiquidations}
-              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                visibility.showLiquidations
-                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
-                  : 'border-slate-800 bg-slate-900/60 text-slate-500 hover:text-slate-300'
-              }`}
-            >
-              {visibility.showLiquidations ? (
-                <Eye className="h-3.5 w-3.5 text-emerald-400" />
-              ) : (
-                <EyeOff className="h-3.5 w-3.5" />
-              )}
-              <span>청산 물량</span>
-            </button>
           </div>
 
           <span className="h-4 w-px bg-slate-800" aria-hidden="true" />
@@ -895,7 +814,7 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
               fontSize={11}
               fontWeight={500}
             >
-              통합 파생상품 분석 공간 — 만기별 옵션 IV 기대범위 · OI Max Pain · 가격대별 청산 유동성
+              통합 파생상품 분석 공간 — 만기별 옵션 IV 기대범위 · OI Max Pain
             </text>
           </g>
 
@@ -940,26 +859,6 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
               strokeDasharray="3 3"
               opacity={0.45}
             />
-
-            {/* === LAYER 3A: Liquidation Cluster Subtle Horizontal Heat Bands (Underlay) === */}
-            {visibility.showLiquidations &&
-              liqBarCoords.map((item) => {
-                if (item.intensity < 0.52) return null;
-                const fillColor =
-                  item.dominantSide === 'short' ? '#FB7185' : '#34D399';
-                const bandOpacity = (item.intensity - 0.45) * 0.14;
-                return (
-                  <rect
-                    key={`heat-${item.bin.priceFrom}`}
-                    x={xAnchor}
-                    y={item.yTop}
-                    width={Math.max(0, plotRight - xAnchor)}
-                    height={item.height}
-                    fill={fillColor}
-                    opacity={bandOpacity}
-                  />
-                );
-              })}
 
             {/* === LAYER 1: Option IV & Expected Volatility Cone (Rightwards from xAnchor) === */}
             {visibility.showIV && conePoints.length > 0 && (
@@ -1229,152 +1128,6 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
               </g>
             )}
 
-            {/* === LAYER 3B: Right-Aligned Price-Bucketed Liquidation Profile Bars or Unsupported Status === */}
-            {visibility.showLiquidations && (
-              <g>
-                {/* Right profile subtle axis spine */}
-                <line
-                  x1={plotRight - liqBarMaxWidth - 8}
-                  y1={plotTop}
-                  x2={plotRight - liqBarMaxWidth - 8}
-                  y2={plotBottom}
-                  stroke="#1E293B"
-                  strokeWidth={1}
-                  strokeDasharray="2 4"
-                  opacity={0.7}
-                />
-
-                {!snapshot.liquidationSupport.supported || liqBarCoords.length === 0 ? (
-                  <g className="pointer-events-none">
-                    <rect
-                      x={plotRight - liqBarMaxWidth - 4}
-                      y={plotTop + 14}
-                      width={liqBarMaxWidth}
-                      height={70}
-                      rx={4}
-                      fill="#0C121E"
-                      stroke="#1E293B"
-                      strokeWidth={1}
-                      opacity={0.92}
-                    />
-                    <text
-                      x={plotRight - liqBarMaxWidth / 2 - 4}
-                      y={plotTop + 34}
-                      textAnchor="middle"
-                      fill="#94A3B8"
-                      fontSize={10.5}
-                      fontWeight={600}
-                    >
-                      가격별 청산 물량
-                    </text>
-                    <text
-                      x={plotRight - liqBarMaxWidth / 2 - 4}
-                      y={plotTop + 52}
-                      textAnchor="middle"
-                      fill="#FBBF24"
-                      fontSize={10}
-                      fontWeight={600}
-                    >
-                      데이터 미지원
-                    </text>
-                    <text
-                      x={plotRight - liqBarMaxWidth / 2 - 4}
-                      y={plotTop + 68}
-                      textAnchor="middle"
-                      fill="#64748B"
-                      fontSize={9.5}
-                    >
-                      유료 히트맵 API 필요
-                    </text>
-                  </g>
-                ) : (
-                  <>
-                    {liqBarCoords.map((item) => {
-                      const isHovered =
-                        hoverInfo?.hoveredLiq?.priceFrom === item.bin.priceFrom;
-                      const estColor = item.dominantSide === 'short' ? '#FB7185' : '#34D399';
-                      const realColor = item.dominantSide === 'short' ? '#E11D48' : '#059669';
-                      const estWidth = Math.max(0, item.totalWidth - item.realWidth);
-
-                      return (
-                        <g key={`liq-${item.bin.priceFrom}`}>
-                          {/* Estimated Liquidation Bar (Left portion) */}
-                          {estWidth > 0.5 && (
-                            <rect
-                              x={plotRight - item.totalWidth}
-                              y={item.yTop}
-                              width={estWidth}
-                              height={item.height}
-                              fill={estColor}
-                              opacity={isHovered ? 0.95 : 0.45 + item.intensity * 0.4}
-                              rx={1}
-                            />
-                          )}
-                          {/* Realized 24h Liquidation Segment (Solid core anchored on right) */}
-                          {item.realWidth > 0.5 && (
-                            <rect
-                              x={plotRight - item.realWidth}
-                              y={item.yTop}
-                              width={item.realWidth}
-                              height={item.height}
-                              fill={realColor}
-                              opacity={0.95}
-                              rx={1}
-                            />
-                          )}
-                        </g>
-                      );
-                    })}
-
-                    {/* Peak Short & Peak Long Cluster Callouts */}
-                    {liquidationSummary.peakShortCluster && (
-                      <g className="pointer-events-none">
-                        {(() => {
-                          const c = liquidationSummary.peakShortCluster!;
-                          const cy = priceToY(c.midPrice);
-                          const totalS = c.estimatedShortUsdM + c.realizedShortUsdM;
-                          return (
-                            <text
-                              x={plotRight - liqBarMaxWidth - 12}
-                              y={cy + 3}
-                              textAnchor="end"
-                              fill="#FDA4AF"
-                              fontSize={10}
-                              fontFamily="var(--font-mono)"
-                            >
-                              숏 집중 {formatUsd(c.midPrice, 0)} ({formatUsdMillions(totalS)})
-                            </text>
-                          );
-                        })()}
-                      </g>
-                    )}
-
-                    {liquidationSummary.peakLongCluster && (
-                      <g className="pointer-events-none">
-                        {(() => {
-                          const c = liquidationSummary.peakLongCluster!;
-                          const cy = priceToY(c.midPrice);
-                          const totalL = c.estimatedLongUsdM + c.realizedLongUsdM;
-                          return (
-                            <text
-                              x={plotRight - liqBarMaxWidth - 12}
-                              y={cy + 3}
-                              textAnchor="end"
-                              fill="#6EE7B7"
-                              fontSize={10}
-                              fontFamily="var(--font-mono)"
-                            >
-                              롱 집중 {formatUsd(c.midPrice, 0)} ({formatUsdMillions(totalL)})
-                            </text>
-                          );
-                        })()}
-                      </g>
-                    )}
-                  </>
-                )}
-              </g>
-            )}
-
             {/* === LEFT ZONE: 30-Day Historical Daily Close Line Chart === */}
             <g>
               <path d={historyAreaPath} fill="url(#history-fill)" />
@@ -1595,18 +1348,6 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
               </g>
             ))}
 
-            {/* Liquidation Zone Axis Label */}
-            {visibility.showLiquidations && (
-              <text
-                x={plotRight - liqBarMaxWidth / 2}
-                y={plotBottom + 19}
-                textAnchor="middle"
-                fill="#64748B"
-                fontSize={10}
-              >
-                {snapshot.liquidationSupport.supported ? '청산 분포 (USD)' : '청산 (미지원)'}
-              </text>
-            )}
           </g>
         </svg>
 
@@ -1725,42 +1466,6 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
               </div>
             )}
 
-            {/* Liquidation Bucket Breakdown (Estimated vs Realized clearly distinguished) */}
-            {hoverInfo.hoveredLiq && (
-              <div className="space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-300 font-medium">
-                    청산 구간 ({formatUsd(hoverInfo.hoveredLiq.priceFrom, 0)}–
-                    {formatUsd(hoverInfo.hoveredLiq.priceTo, 0)})
-                  </span>
-                  <span className="font-mono-tabular text-[11px] text-slate-400">
-                    {hoverInfo.hoveredLiq.dominantLeverage}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-rose-300">숏 추정 청산 (Estimated)</span>
-                  <span className="font-mono-tabular text-rose-200">
-                    {formatUsdMillions(hoverInfo.hoveredLiq.estimatedShortUsdM)}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-emerald-300">롱 추정 청산 (Estimated)</span>
-                  <span className="font-mono-tabular text-emerald-200">
-                    {formatUsdMillions(hoverInfo.hoveredLiq.estimatedLongUsdM)}
-                  </span>
-                </div>
-                {(hoverInfo.hoveredLiq.realizedShortUsdM > 0 ||
-                  hoverInfo.hoveredLiq.realizedLongUsdM > 0) && (
-                  <div className="flex items-center justify-between text-[11px] pt-1 border-t border-slate-800/60">
-                    <span className="text-slate-300">24h 실제 청산 (Realized)</span>
-                    <span className="font-mono-tabular text-slate-100">
-                      숏 {formatUsdMillions(hoverInfo.hoveredLiq.realizedShortUsdM)} · 롱{' '}
-                      {formatUsdMillions(hoverInfo.hoveredLiq.realizedLongUsdM)}
-                    </span>
-                  </div>
-                )}
-              </div>
-            )}
           </div>
         )}
 
@@ -1781,24 +1486,6 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
               <span className="h-0.5 w-3.5 border-t-2 border-dashed border-amber-400 inline-block" />
               Max Pain 기준선 · 만기별 포인트
             </span>
-          )}
-          {visibility.showLiquidations && (
-            snapshot.liquidationSupport.supported ? (
-              <>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 bg-rose-400/80 inline-block rounded-[1px]" />
-                  숏 청산 (추정/실제)
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 bg-emerald-400/80 inline-block rounded-[1px]" />
-                  롱 청산 (추정/실제)
-                </span>
-              </>
-            ) : (
-              <span className="text-amber-300/90">
-                청산 물량: 미지원 (유료 API 필요)
-              </span>
-            )
           )}
           <span className="text-slate-500 hidden md:inline">
             · 휠: 가격/전체 확대·축소 · Shift+휠: 시간축 확대·축소 · 드래그: 이동 · 더블클릭: 기준점 복원
