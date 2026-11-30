@@ -5,6 +5,7 @@ import { MarketDataService } from './server/services/marketDataService.ts';
 import { AnalysisController } from './src/quant/analysisController.ts';
 import { MarketNetworkService } from './server/marketNetwork/services/marketNetworkService.ts';
 import { createMarketNetworkRouter } from './server/marketNetwork/routes/marketNetworkRoutes.ts';
+import { ObservatoryService } from './server/observatory/observatoryService.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -635,6 +636,22 @@ async function createServer() {
     },
   });
   app.use('/api/market-network', createMarketNetworkRouter(marketNetworkService));
+
+  // 6. Bitcoin Observatory — The Living Network (Home screen live snapshot)
+  const observatoryService = new ObservatoryService();
+  app.get('/api/observatory/snapshot', async (_req, res) => {
+    try {
+      const snapshot = await observatoryService.getSnapshot();
+      res.json(snapshot);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Observatory upstream error';
+      res.status(502).json({
+        error: 'OBSERVATORY_UPSTREAM_ERROR',
+        message,
+        timestamp: new Date().toISOString(),
+      });
+    }
+  });
 
   if (!IS_PROD) {
     const { createServer: createViteServer } = await import('vite');

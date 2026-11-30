@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { AppLayout } from './components/layout/AppLayout';
-import { EmptyHomePage } from './components/home/EmptyHomePage';
+import { BitcoinObservatoryPage } from './components/observatory/BitcoinObservatoryPage';
 import { HomePage } from './components/home/HomePage';
 import { UnifiedDerivativesChart } from './components/UnifiedDerivativesChart';
 import { AnalyticsDetailsPanel } from './components/AnalyticsDetailsPanel';
@@ -113,13 +113,13 @@ export default function App() {
 
   return (
     <AppLayout activePage={activePage} onSelectPage={navigateToPage}>
-      {/* Home (Empty Shell) */}
+      {/* Home — Bitcoin Observatory: The Living Network */}
       {visitedPages.has('home') && (
         <main
           className={activePage === 'home' ? 'flex-1 flex flex-col' : 'hidden'}
           aria-hidden={activePage !== 'home'}
         >
-          <EmptyHomePage />
+          <BitcoinObservatoryPage isActive={activePage === 'home'} />
         </main>
       )}
 
