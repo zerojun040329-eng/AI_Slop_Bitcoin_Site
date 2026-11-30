@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  BarChart3,
   ChartCandlestick,
+  ChevronDown,
+  Compass,
   FlaskConical,
   GitCompareArrows,
   Home,
@@ -9,15 +12,24 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { NAV_ITEMS, type DashboardPageId } from '../../navigation/routes';
+import {
+  findParentGroupId,
+  getNavConfig,
+  NAV_MENU_TREE,
+  type DashboardPageId,
+  type NavGroupId,
+  type NavIconKey,
+} from '../../navigation/routes';
 
 interface HomeFloatingMenuProps {
   activePage: DashboardPageId;
   onSelectPage: (page: DashboardPageId) => void;
 }
 
-const PAGE_ICONS: Record<DashboardPageId, React.ComponentType<{ className?: string }>> = {
+const NAV_ICONS: Record<NavIconKey, React.ComponentType<{ className?: string }>> = {
   home: Home,
+  market_analysis: BarChart3,
+  strategy: Compass,
   market_overview: Network,
   derivatives: ChartCandlestick,
   long_term: TrendingUp,
@@ -30,15 +42,26 @@ export const HomeFloatingMenu: React.FC<HomeFloatingMenuProps> = ({
   onSelectPage,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [expandedGroups, setExpandedGroups] = useState<Record<NavGroupId, boolean>>(() => {
+    const activeParent = findParentGroupId(activePage);
+    return {
+      market_analysis: activeParent === 'market_analysis',
+      strategy: activeParent === 'strategy',
+    };
+  });
   const menuContainerRef = useRef<HTMLDivElement | null>(null);
+  const navRef = useRef<HTMLElement | null>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
-  const itemRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const prefersReducedMotion = Boolean(useReducedMotion());
 
   // Automatically close floating menu when leaving Home
   useEffect(() => {
     if (activePage !== 'home') {
       setIsOpen(false);
+    }
+    const activeParent = findParentGroupId(activePage);
+    if (activeParent) {
+      setExpandedGroups((prev) => (prev[activeParent] ? prev : { ...prev, [activeParent]: true }));
     }
   }, [activePage]);
 
@@ -64,7 +87,9 @@ export const HomeFloatingMenu: React.FC<HomeFloatingMenuProps> = ({
       }
 
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-        const items = itemRefs.current.filter((el): el is HTMLAnchorElement => el !== null);
+        const items = Array.from(
+          navRef.current?.querySelectorAll<HTMLElement>('a[href], button') ?? [],
+        );
         if (items.length === 0) return;
         event.preventDefault();
         const activeIdx = items.findIndex((el) => el === document.activeElement);
@@ -89,6 +114,13 @@ export const HomeFloatingMenu: React.FC<HomeFloatingMenuProps> = ({
   const handleSelectItem = (page: DashboardPageId) => {
     setIsOpen(false);
     onSelectPage(page);
+  };
+
+  const handleToggleGroup = (groupId: NavGroupId) => {
+    setExpandedGroups((prev) => ({
+      ...prev,
+      [groupId]: !prev[groupId],
+    }));
   };
 
   return (
@@ -144,41 +176,119 @@ export const HomeFloatingMenu: React.FC<HomeFloatingMenuProps> = ({
                   duration: prefersReducedMotion ? 0 : 0.18,
                   ease: [0.16, 1, 0.3, 1],
                 }}
-                className="absolute left-0 top-full mt-2 w-52 origin-top-left rounded-lg border border-slate-800/90 bg-[#0C121E]/95 p-1.5 shadow-xl shadow-black/60 backdrop-blur-md"
+                className="absolute left-0 top-full mt-2 w-56 origin-top-left rounded-lg border border-slate-800/90 bg-[#0C121E]/95 p-1.5 shadow-xl shadow-black/60 backdrop-blur-md"
               >
-                <nav className="space-y-0.5">
-                  {NAV_ITEMS.map((item, idx) => {
-                    const Icon = PAGE_ICONS[item.id];
-                    const isActive = activePage === item.id;
-                    return (
-                      <a
-                        key={item.id}
-                        ref={(el) => {
-                          itemRefs.current[idx] = el;
-                        }}
-                        href={item.path}
-                        role="menuitem"
-                        aria-current={isActive ? 'page' : undefined}
-                        onClick={(e) => {
-                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                          e.preventDefault();
-                          handleSelectItem(item.id);
-                        }}
-                        className={`group flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F2F5F7]/50 ${
-                          isActive
-                            ? 'bg-[#F2F5F7]/12 text-[#F2F5F7]'
-                            : 'text-[#F2F5F7]/70 hover:bg-[#F2F5F7]/8 hover:text-[#F2F5F7]'
-                        }`}
-                      >
-                        <Icon
-                          className={`h-4 w-4 shrink-0 transition-colors duration-150 ${
+                <nav ref={navRef} className="space-y-1">
+                  {NAV_MENU_TREE.map((node) => {
+                    if (node.kind === 'item') {
+                      const item = getNavConfig(node.id);
+                      const Icon = NAV_ICONS[node.iconKey];
+                      const isActive = activePage === item.id;
+                      return (
+                        <a
+                          key={item.id}
+                          href={item.path}
+                          role="menuitem"
+                          aria-current={isActive ? 'page' : undefined}
+                          onClick={(e) => {
+                            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                            e.preventDefault();
+                            handleSelectItem(item.id);
+                          }}
+                          className={`group flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F2F5F7]/50 ${
                             isActive
-                              ? 'text-[#F2F5F7]'
-                              : 'text-[#F2F5F7]/55 group-hover:text-[#F2F5F7]'
+                              ? 'bg-[#F2F5F7]/12 text-[#F2F5F7]'
+                              : 'text-[#F2F5F7]/70 hover:bg-[#F2F5F7]/8 hover:text-[#F2F5F7]'
                           }`}
-                        />
-                        <span className="whitespace-nowrap shrink-0">{item.label}</span>
-                      </a>
+                        >
+                          <Icon
+                            className={`h-4 w-4 shrink-0 transition-colors duration-150 ${
+                              isActive
+                                ? 'text-[#F2F5F7]'
+                                : 'text-[#F2F5F7]/55 group-hover:text-[#F2F5F7]'
+                            }`}
+                          />
+                          <span className="whitespace-nowrap shrink-0">{item.label}</span>
+                        </a>
+                      );
+                    }
+
+                    const GroupIcon = NAV_ICONS[node.iconKey];
+                    const isGroupExpanded = Boolean(expandedGroups[node.id]);
+                    const hasActiveChild = node.children.includes(activePage);
+                    const submenuId = `home-floating-submenu-${node.id}`;
+
+                    return (
+                      <div key={node.id} className="pt-0.5">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleGroup(node.id)}
+                          aria-expanded={isGroupExpanded}
+                          aria-controls={submenuId}
+                          className={`group flex w-full items-center justify-between rounded-md px-2.5 py-2 text-[13px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F2F5F7]/50 cursor-pointer ${
+                            hasActiveChild
+                              ? 'bg-[#F2F5F7]/8 text-[#F2F5F7]'
+                              : 'text-[#F2F5F7]/75 hover:bg-[#F2F5F7]/8 hover:text-[#F2F5F7]'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <GroupIcon
+                              className={`h-4 w-4 shrink-0 transition-colors duration-150 ${
+                                hasActiveChild
+                                  ? 'text-[#F2F5F7]'
+                                  : 'text-[#F2F5F7]/55 group-hover:text-[#F2F5F7]'
+                              }`}
+                            />
+                            <span className="whitespace-nowrap shrink-0">{node.label}</span>
+                          </span>
+                          <ChevronDown
+                            className={`h-3.5 w-3.5 shrink-0 text-[#F2F5F7]/50 transition-transform duration-200 ${
+                              isGroupExpanded ? 'rotate-180 text-[#F2F5F7]/80' : ''
+                            }`}
+                          />
+                        </button>
+
+                        {isGroupExpanded && (
+                          <div
+                            id={submenuId}
+                            className="mt-0.5 ml-3 pl-2.5 border-l border-[#F2F5F7]/12 space-y-0.5"
+                          >
+                            {node.children.map((childId) => {
+                              const child = getNavConfig(childId);
+                              const ChildIcon = NAV_ICONS[child.iconKey];
+                              const isChildActive = activePage === child.id;
+
+                              return (
+                                <a
+                                  key={child.id}
+                                  href={child.path}
+                                  role="menuitem"
+                                  aria-current={isChildActive ? 'page' : undefined}
+                                  onClick={(e) => {
+                                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                                    e.preventDefault();
+                                    handleSelectItem(child.id);
+                                  }}
+                                  className={`group flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[12.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F2F5F7]/50 ${
+                                    isChildActive
+                                      ? 'bg-[#F2F5F7]/12 text-[#F2F5F7]'
+                                      : 'text-[#F2F5F7]/70 hover:bg-[#F2F5F7]/8 hover:text-[#F2F5F7]'
+                                  }`}
+                                >
+                                  <ChildIcon
+                                    className={`h-3.5 w-3.5 shrink-0 transition-colors duration-150 ${
+                                      isChildActive
+                                        ? 'text-[#F2F5F7]'
+                                        : 'text-[#F2F5F7]/55 group-hover:text-[#F2F5F7]'
+                                    }`}
+                                  />
+                                  <span className="whitespace-nowrap shrink-0">{child.label}</span>
+                                </a>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
                     );
                   })}
                 </nav>

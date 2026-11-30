@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import {
+  BarChart3,
   ChartCandlestick,
+  ChevronDown,
+  Compass,
   FlaskConical,
   GitCompareArrows,
   Home,
@@ -11,7 +14,14 @@ import {
   TrendingUp,
   X,
 } from 'lucide-react';
-import { NAV_ITEMS, type DashboardPageId } from '../../navigation/routes';
+import {
+  findParentGroupId,
+  getNavConfig,
+  NAV_MENU_TREE,
+  type DashboardPageId,
+  type NavGroupId,
+  type NavIconKey,
+} from '../../navigation/routes';
 
 interface SidebarNavigationProps {
   activePage: DashboardPageId;
@@ -20,8 +30,10 @@ interface SidebarNavigationProps {
   onToggleCollapse: () => void;
 }
 
-const PAGE_ICONS: Record<DashboardPageId, React.ComponentType<{ className?: string }>> = {
+const NAV_ICONS: Record<NavIconKey, React.ComponentType<{ className?: string }>> = {
   home: Home,
+  market_analysis: BarChart3,
+  strategy: Compass,
   market_overview: Network,
   derivatives: ChartCandlestick,
   long_term: TrendingUp,
@@ -36,6 +48,20 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
   onToggleCollapse,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [expandedGroups, setExpandedGroups] = useState<Record<NavGroupId, boolean>>(() => {
+    const activeParent = findParentGroupId(activePage);
+    return {
+      market_analysis: activeParent === 'market_analysis',
+      strategy: activeParent === 'strategy',
+    };
+  });
+
+  // Automatically keep the parent group of the active page expanded
+  useEffect(() => {
+    const activeParent = findParentGroupId(activePage);
+    if (!activeParent) return;
+    setExpandedGroups((prev) => (prev[activeParent] ? prev : { ...prev, [activeParent]: true }));
+  }, [activePage]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -52,6 +78,204 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
     onSelectPage(page);
     setMobileOpen(false);
   };
+
+  const handleToggleGroup = (groupId: NavGroupId) => {
+    setExpandedGroups((prev) => ({
+      ...prev,
+      [groupId]: !prev[groupId],
+    }));
+  };
+
+  const renderExpandedMenuList = (isMobile: boolean) => (
+    <div className="space-y-1.5">
+      {NAV_MENU_TREE.map((node) => {
+        if (node.kind === 'item') {
+          const item = getNavConfig(node.id);
+          const Icon = NAV_ICONS[node.iconKey];
+          const isActive = activePage === item.id;
+
+          return (
+            <a
+              key={item.id}
+              href={item.path}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                handleNavigate(item.id);
+              }}
+              aria-current={isActive ? 'page' : undefined}
+              className={`group flex items-center gap-3 rounded-md px-3 ${
+                isMobile ? 'py-2.5 text-sm' : 'py-2.5 text-[13px]'
+              } font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 ${
+                isActive
+                  ? 'bg-slate-800/80 text-slate-50 border border-slate-700/70'
+                  : 'border border-transparent text-slate-400 hover:bg-slate-800/45 hover:text-slate-100'
+              }`}
+            >
+              <Icon
+                className={`h-[17px] w-[17px] shrink-0 transition-colors duration-150 ${
+                  isActive ? 'text-sky-400' : 'text-slate-400 group-hover:text-slate-200'
+                }`}
+              />
+              <span className="whitespace-nowrap shrink-0 truncate">{item.label}</span>
+            </a>
+          );
+        }
+
+        const GroupIcon = NAV_ICONS[node.iconKey];
+        const isGroupExpanded = Boolean(expandedGroups[node.id]);
+        const hasActiveChild = node.children.includes(activePage);
+        const submenuId = `${isMobile ? 'mobile' : 'desktop'}-submenu-${node.id}`;
+
+        return (
+          <div key={node.id} className="pt-1">
+            <button
+              type="button"
+              onClick={() => handleToggleGroup(node.id)}
+              aria-expanded={isGroupExpanded}
+              aria-controls={submenuId}
+              className={`group flex w-full items-center justify-between rounded-md px-3 ${
+                isMobile ? 'py-2.5 text-sm' : 'py-2 text-[13px]'
+              } font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 cursor-pointer ${
+                hasActiveChild
+                  ? 'text-slate-100 bg-slate-800/35'
+                  : 'text-slate-400 hover:bg-slate-800/45 hover:text-slate-100'
+              }`}
+            >
+              <span className="flex items-center gap-3 min-w-0">
+                <GroupIcon
+                  className={`h-[17px] w-[17px] shrink-0 transition-colors duration-150 ${
+                    hasActiveChild
+                      ? 'text-sky-400'
+                      : 'text-slate-400 group-hover:text-slate-200'
+                  }`}
+                />
+                <span className="whitespace-nowrap shrink-0 truncate">{node.label}</span>
+              </span>
+              <ChevronDown
+                className={`h-4 w-4 shrink-0 text-slate-500 transition-transform duration-200 ${
+                  isGroupExpanded ? 'rotate-180 text-slate-300' : ''
+                }`}
+              />
+            </button>
+
+            {isGroupExpanded && (
+              <div
+                id={submenuId}
+                className="mt-1 ml-3.5 pl-2.5 border-l border-slate-800/90 space-y-0.5"
+              >
+                {node.children.map((childId) => {
+                  const child = getNavConfig(childId);
+                  const ChildIcon = NAV_ICONS[child.iconKey];
+                  const isChildActive = activePage === child.id;
+
+                  return (
+                    <a
+                      key={child.id}
+                      href={child.path}
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                        e.preventDefault();
+                        handleNavigate(child.id);
+                      }}
+                      aria-current={isChildActive ? 'page' : undefined}
+                      className={`group flex items-center gap-2.5 rounded-md px-2.5 ${
+                        isMobile ? 'py-2 text-[13px]' : 'py-2 text-[12.5px]'
+                      } font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 ${
+                        isChildActive
+                          ? 'bg-slate-800/80 text-slate-50 border border-slate-700/70'
+                          : 'border border-transparent text-slate-400 hover:bg-slate-800/45 hover:text-slate-100'
+                      }`}
+                    >
+                      <ChildIcon
+                        className={`h-4 w-4 shrink-0 transition-colors duration-150 ${
+                          isChildActive
+                            ? 'text-sky-400'
+                            : 'text-slate-400 group-hover:text-slate-200'
+                        }`}
+                      />
+                      <span className="whitespace-nowrap shrink-0 truncate">{child.label}</span>
+                    </a>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  const renderCollapsedMenuList = () => (
+    <div className="space-y-1.5">
+      {NAV_MENU_TREE.map((node, nodeIdx) => {
+        if (node.kind === 'item') {
+          const item = getNavConfig(node.id);
+          const Icon = NAV_ICONS[node.iconKey];
+          const isActive = activePage === item.id;
+          return (
+            <a
+              key={item.id}
+              href={item.path}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                handleNavigate(item.id);
+              }}
+              aria-current={isActive ? 'page' : undefined}
+              title={item.label}
+              className={`group flex items-center justify-center rounded-md px-0 py-2.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 ${
+                isActive
+                  ? 'bg-slate-800/80 text-slate-50 border border-slate-700/70'
+                  : 'border border-transparent text-slate-400 hover:bg-slate-800/45 hover:text-slate-100'
+              }`}
+            >
+              <Icon
+                className={`h-[17px] w-[17px] shrink-0 transition-colors duration-150 ${
+                  isActive ? 'text-sky-400' : 'text-slate-400 group-hover:text-slate-200'
+                }`}
+              />
+            </a>
+          );
+        }
+
+        return (
+          <div key={node.id} className="space-y-1 pt-1">
+            {nodeIdx > 0 && <div className="mx-2 my-1 h-px bg-slate-800/80" aria-hidden="true" />}
+            {node.children.map((childId) => {
+              const child = getNavConfig(childId);
+              const ChildIcon = NAV_ICONS[child.iconKey];
+              const isChildActive = activePage === child.id;
+              return (
+                <a
+                  key={child.id}
+                  href={child.path}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    e.preventDefault();
+                    handleNavigate(child.id);
+                  }}
+                  aria-current={isChildActive ? 'page' : undefined}
+                  title={`${node.label} · ${child.label}`}
+                  className={`group flex items-center justify-center rounded-md px-0 py-2.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 ${
+                    isChildActive
+                      ? 'bg-slate-800/80 text-slate-50 border border-slate-700/70'
+                      : 'border border-transparent text-slate-400 hover:bg-slate-800/45 hover:text-slate-100'
+                  }`}
+                >
+                  <ChildIcon
+                    className={`h-[17px] w-[17px] shrink-0 transition-colors duration-150 ${
+                      isChildActive ? 'text-sky-400' : 'text-slate-400 group-hover:text-slate-200'
+                    }`}
+                  />
+                </a>
+              );
+            })}
+          </div>
+        );
+      })}
+    </div>
+  );
 
   return (
     <>
@@ -101,41 +325,9 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
           </button>
         </div>
 
-        {/* Navigation Links (Strictly Icon + Short Page Label) */}
-        <nav aria-label="플랫폼 페이지 이동" className="flex-1 px-2.5 py-4 space-y-1 overflow-y-auto">
-          {NAV_ITEMS.map((item) => {
-            const Icon = PAGE_ICONS[item.id];
-            const isActive = activePage === item.id;
-            return (
-              <a
-                key={item.id}
-                href={item.path}
-                onClick={(e) => {
-                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                  e.preventDefault();
-                  handleNavigate(item.id);
-                }}
-                aria-current={isActive ? 'page' : undefined}
-                title={collapsed ? item.label : undefined}
-                className={`group flex items-center rounded-md text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 ${
-                  collapsed ? 'justify-center px-0 py-2.5' : 'gap-3 px-3 py-2.5'
-                } ${
-                  isActive
-                    ? 'bg-slate-800/80 text-slate-50 border border-slate-700/70'
-                    : 'border border-transparent text-slate-400 hover:bg-slate-800/45 hover:text-slate-100'
-                }`}
-              >
-                <Icon
-                  className={`h-[17px] w-[17px] shrink-0 transition-colors duration-150 ${
-                    isActive ? 'text-sky-400' : 'text-slate-400 group-hover:text-slate-200'
-                  }`}
-                />
-                {!collapsed && (
-                  <span className="whitespace-nowrap shrink-0 truncate">{item.label}</span>
-                )}
-              </a>
-            );
-          })}
+        {/* Hierarchical Navigation Links */}
+        <nav aria-label="플랫폼 페이지 이동" className="flex-1 px-2.5 py-4 overflow-y-auto">
+          {collapsed ? renderCollapsedMenuList() : renderExpandedMenuList(false)}
         </nav>
       </aside>
 
@@ -193,35 +385,8 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-              {NAV_ITEMS.map((item) => {
-                const Icon = PAGE_ICONS[item.id];
-                const isActive = activePage === item.id;
-                return (
-                  <a
-                    key={item.id}
-                    href={item.path}
-                    onClick={(e) => {
-                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                      e.preventDefault();
-                      handleNavigate(item.id);
-                    }}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors duration-150 ${
-                      isActive
-                        ? 'bg-slate-800/80 text-slate-50 border border-slate-700/70'
-                        : 'border border-transparent text-slate-400 hover:bg-slate-800/45 hover:text-slate-100'
-                    }`}
-                  >
-                    <Icon
-                      className={`h-[18px] w-[18px] shrink-0 ${
-                        isActive ? 'text-sky-400' : 'text-slate-400'
-                      }`}
-                    />
-                    <span className="whitespace-nowrap shrink-0">{item.label}</span>
-                  </a>
-                );
-              })}
+            <nav className="flex-1 px-3 py-4 overflow-y-auto">
+              {renderExpandedMenuList(true)}
             </nav>
           </aside>
         </div>
