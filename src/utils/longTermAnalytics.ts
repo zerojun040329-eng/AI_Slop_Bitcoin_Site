@@ -259,6 +259,349 @@ export function evaluateHalvingCyclePhase(
   };
 }
 
+export interface HalvingReferencePoint {
+  epoch: number;
+  label: string;
+  date: string;
+  blockHeight: number;
+  isProjected?: boolean;
+}
+
+export interface HalvingCycleBounds {
+  currentEpoch: number;
+  currentHalvingLabel: string;
+  currentHalvingDate: string;
+  currentHalvingMs: number;
+  nextEpoch: number;
+  nextHalvingDate: string;
+  nextHalvingMs: number;
+  nextHalvingBlock: number;
+  isNextHalvingProjected: boolean;
+}
+
+export type FourYearCycleStageId = 'bull' | 'bear' | 'post';
+
+export interface FourYearCycleSegment {
+  id: FourYearCycleStageId;
+  label: string;
+  shortPeriod: string;
+  startMs: number;
+  endMs: number;
+  widthPct: number;
+  isActive: boolean;
+}
+
+export interface FourYearCycleProgress {
+  currentEpoch: number;
+  currentHalvingMs: number;
+  nextHalvingMs: number;
+  bullEndMs: number;
+  bearEndMs: number;
+  activeStage: FourYearCycleStageId;
+  activeStageLabel: string;
+  elapsedMs: number;
+  remainingMs: number;
+  totalCycleMs: number;
+  progressPct: number;
+  segments: FourYearCycleSegment[];
+}
+
+export type AccumulationWindowStatus = 'before' | 'active' | 'ended_waiting_next';
+
+export interface AccumulationWindowEvaluation {
+  status: AccumulationWindowStatus;
+  cycleEpoch: number;
+  halvingMs: number;
+  anchor30mMs: number;
+  windowStartMs: number;
+  windowEndMs: number;
+  nextWindowStartMs: number;
+  nextWindowAnchor30mMs: number;
+  nextWindowEndMs: number;
+  targetMs: number;
+  countdownMs: number;
+}
+
+/**
+ * Strictly parses a YYYY-MM-DD ISO date into UTC midnight timestamp (ms).
+ * Returns null for invalid or non-calendar dates.
+ */
+export function parseUtcIsoDate(isoDate: string): number | null {
+  if (typeof isoDate !== 'string') return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate.trim());
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const ms = Date.UTC(year, month - 1, day, 0, 0, 0, 0);
+  const check = new Date(ms);
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() !== month - 1 ||
+    check.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return ms;
+}
+
+/**
+ * Resolves the active [currentHalvingMs, nextHalvingMs] cycle containing `nowMs`
+ * from real historical halving dates and live block-height ETA (never fixed to 1460 days).
+ * Supports automatic rollover into future cycles when `nowMs` crosses `nextHalvingMs`.
+ */
+export function resolveHalvingCycleBounds(params: {
+  nowMs: number;
+  halvings: readonly HalvingReferencePoint[];
+  liveNextHalvingMs: number | null;
+  nextHalvingBlock: number;
+  avgBlockIntervalSec: number;
+}): HalvingCycleBounds | null {
+  const { nowMs, halvings, liveNextHalvingMs, nextHalvingBlock, avgBlockIntervalSec } = params;
+  if (!Number.isFinite(nowMs) || !Number.isFinite(avgBlockIntervalSec) || avgBlockIntervalSec <= 0) {
+    return null;
+  }
+
+  const parsedActual = halvings
+    .filter((h) => !h.isProjected)
+    .map((h) => ({ ...h, ms: parseUtcIsoDate(h.date) }))
+    .filter((h): h is HalvingReferencePoint & { ms: number } => h.ms !== null)
+    .sort((a, b) => a.ms - b.ms);
+
+  if (parsedActual.length === 0) {
+    return null;
+  }
+
+  const latestActual = parsedActual[parsedActual.length - 1];
+  const blockCycleDurationMs = 210_000 * avgBlockIntervalSec * 1000;
+
+  // Build projected next halving timestamp from live block height & avg block time if valid
+  let projectedNextMs: number | null =
+    liveNextHalvingMs !== null && Number.isFinite(liveNextHalvingMs) ? liveNextHalvingMs : null;
+
+  if (projectedNextMs === null) {
+    const projectedEntry = halvings.find((h) => h.isProjected && h.epoch > latestActual.epoch);
+    if (projectedEntry) {
+      projectedNextMs = parseUtcIsoDate(projectedEntry.date);
+    }
+  }
+
+  if (projectedNextMs === null || projectedNextMs <= latestActual.ms) {
+    return null;
+  }
+
+  // Case 1: `nowMs` falls between two recorded historical halvings
+  for (let i = 0; i < parsedActual.length - 1; i++) {
+    const curr = parsedActual[i];
+    const next = parsedActual[i + 1];
+    if (nowMs >= curr.ms && nowMs < next.ms) {
+      return {
+        currentEpoch: curr.epoch,
+        currentHalvingLabel: curr.label,
+        currentHalvingDate: curr.date,
+        currentHalvingMs: curr.ms,
+        nextEpoch: next.epoch,
+        nextHalvingDate: next.date,
+        nextHalvingMs: next.ms,
+        nextHalvingBlock: next.blockHeight,
+        isNextHalvingProjected: false,
+      };
+    }
+  }
+
+  // Case 2: `nowMs` is before the 1st halving (edge guard)
+  if (nowMs < parsedActual[0].ms) {
+    return null;
+  }
+
+  // Case 3: `nowMs` is in the current live cycle [latestActual, projectedNextMs)
+  if (nowMs < projectedNextMs) {
+    return {
+      currentEpoch: latestActual.epoch,
+      currentHalvingLabel: latestActual.label,
+      currentHalvingDate: latestActual.date,
+      currentHalvingMs: latestActual.ms,
+      nextEpoch: latestActual.epoch + 1,
+      nextHalvingDate: new Date(projectedNextMs).toISOString().slice(0, 10),
+      nextHalvingMs: projectedNextMs,
+      nextHalvingBlock,
+      isNextHalvingProjected: true,
+    };
+  }
+
+  // Case 4: `nowMs` has crossed `projectedNextMs` -> roll forward into the new cycle
+  let currEpoch = latestActual.epoch + 1;
+  let currMs = projectedNextMs;
+  let currBlock = nextHalvingBlock;
+  while (nowMs >= currMs + blockCycleDurationMs && blockCycleDurationMs > 0) {
+    currEpoch += 1;
+    currMs += blockCycleDurationMs;
+    currBlock += 210_000;
+  }
+  const nextMs = currMs + blockCycleDurationMs;
+
+  return {
+    currentEpoch: currEpoch,
+    currentHalvingLabel: `${currEpoch}차 반감기 (예상 전환)`,
+    currentHalvingDate: new Date(currMs).toISOString().slice(0, 10),
+    currentHalvingMs: currMs,
+    nextEpoch: currEpoch + 1,
+    nextHalvingDate: new Date(nextMs).toISOString().slice(0, 10),
+    nextHalvingMs: nextMs,
+    nextHalvingBlock: currBlock + 210_000,
+    isNextHalvingProjected: true,
+  };
+}
+
+/**
+ * Evaluates the unified 4-year cycle horizontal progress bar:
+ * - 상승 구간: [halving, halving + 18M)
+ * - 하락 구간: [halving + 18M, halving + 30M)
+ * - 상승전환 구간: [halving + 30M, nextHalving)
+ */
+export function evaluateFourYearCycleProgress(
+  nowMs: number,
+  bounds: HalvingCycleBounds,
+): FourYearCycleProgress | null {
+  const { currentEpoch, currentHalvingMs, nextHalvingMs } = bounds;
+  const totalCycleMs = nextHalvingMs - currentHalvingMs;
+  if (!Number.isFinite(totalCycleMs) || totalCycleMs <= 0) return null;
+
+  const rawBullEndMs = addCalendarMonthsUtc(currentHalvingMs, 18);
+  const rawBearEndMs = addCalendarMonthsUtc(currentHalvingMs, 30);
+
+  const bullEndMs = Math.min(nextHalvingMs, Math.max(currentHalvingMs, rawBullEndMs));
+  const bearEndMs = Math.min(nextHalvingMs, Math.max(bullEndMs, rawBearEndMs));
+
+  const elapsedMs = Math.max(0, Math.min(totalCycleMs, nowMs - currentHalvingMs));
+  const remainingMs = Math.max(0, nextHalvingMs - nowMs);
+  const progressPct = Math.max(0, Math.min(100, (elapsedMs / totalCycleMs) * 100));
+
+  let activeStage: FourYearCycleStageId = 'post';
+  let activeStageLabel = '상승전환 구간 (30개월~다음 반감기)';
+  if (nowMs < bullEndMs) {
+    activeStage = 'bull';
+    activeStageLabel = '상승 구간 (0~18개월)';
+  } else if (nowMs < bearEndMs) {
+    activeStage = 'bear';
+    activeStageLabel = '하락 구간 (18~30개월)';
+  }
+
+  const segments: FourYearCycleSegment[] = [
+    {
+      id: 'bull',
+      label: '상승 구간',
+      shortPeriod: '0~18개월',
+      startMs: currentHalvingMs,
+      endMs: bullEndMs,
+      widthPct: ((bullEndMs - currentHalvingMs) / totalCycleMs) * 100,
+      isActive: activeStage === 'bull',
+    },
+    {
+      id: 'bear',
+      label: '하락 구간',
+      shortPeriod: '18~30개월',
+      startMs: bullEndMs,
+      endMs: bearEndMs,
+      widthPct: ((bearEndMs - bullEndMs) / totalCycleMs) * 100,
+      isActive: activeStage === 'bear',
+    },
+    {
+      id: 'post',
+      label: '상승전환 구간',
+      shortPeriod: '30개월~다음 반감기',
+      startMs: bearEndMs,
+      endMs: nextHalvingMs,
+      widthPct: ((nextHalvingMs - bearEndMs) / totalCycleMs) * 100,
+      isActive: activeStage === 'post',
+    },
+  ];
+
+  return {
+    currentEpoch,
+    currentHalvingMs,
+    nextHalvingMs,
+    bullEndMs,
+    bearEndMs,
+    activeStage,
+    activeStageLabel,
+    elapsedMs,
+    remainingMs,
+    totalCycleMs,
+    progressPct,
+    segments,
+  };
+}
+
+/**
+ * Evaluates the Accumulation Zone (적립매수 구간) anchored at halving + 30 months:
+ * - Start: halving + 24 calendar months (30M - 6M)
+ * - End:   halving + 36 calendar months (30M + 6M)
+ * When ended in current cycle, targets next cycle's halving + 24M start date.
+ */
+export function evaluateAccumulationWindow(
+  nowMs: number,
+  bounds: HalvingCycleBounds,
+): AccumulationWindowEvaluation | null {
+  const { currentEpoch, currentHalvingMs, nextHalvingMs } = bounds;
+  if (!Number.isFinite(nowMs) || nextHalvingMs <= currentHalvingMs) return null;
+
+  const windowStartMs = addCalendarMonthsUtc(currentHalvingMs, 24);
+  const anchor30mMs = addCalendarMonthsUtc(currentHalvingMs, 30);
+  const windowEndMs = addCalendarMonthsUtc(currentHalvingMs, 36);
+
+  const nextWindowStartMs = addCalendarMonthsUtc(nextHalvingMs, 24);
+  const nextWindowAnchor30mMs = addCalendarMonthsUtc(nextHalvingMs, 30);
+  const nextWindowEndMs = addCalendarMonthsUtc(nextHalvingMs, 36);
+
+  if (nowMs < windowStartMs) {
+    return {
+      status: 'before',
+      cycleEpoch: currentEpoch,
+      halvingMs: currentHalvingMs,
+      anchor30mMs,
+      windowStartMs,
+      windowEndMs,
+      nextWindowStartMs,
+      nextWindowAnchor30mMs,
+      nextWindowEndMs,
+      targetMs: windowStartMs,
+      countdownMs: Math.max(0, windowStartMs - nowMs),
+    };
+  }
+
+  if (nowMs < windowEndMs) {
+    return {
+      status: 'active',
+      cycleEpoch: currentEpoch,
+      halvingMs: currentHalvingMs,
+      anchor30mMs,
+      windowStartMs,
+      windowEndMs,
+      nextWindowStartMs,
+      nextWindowAnchor30mMs,
+      nextWindowEndMs,
+      targetMs: windowEndMs,
+      countdownMs: Math.max(0, windowEndMs - nowMs),
+    };
+  }
+
+  return {
+    status: 'ended_waiting_next',
+    cycleEpoch: currentEpoch,
+    halvingMs: currentHalvingMs,
+    anchor30mMs,
+    windowStartMs,
+    windowEndMs,
+    nextWindowStartMs,
+    nextWindowAnchor30mMs,
+    nextWindowEndMs,
+    targetMs: nextWindowStartMs,
+    countdownMs: Math.max(0, nextWindowStartMs - nowMs),
+  };
+}
+
 /**
  * Computes Bitcoin mining economics from network hashrate, efficiency, electricity price, and block rewards.
  * Separates raw electricity-only cost from all-in operational cost, and computes both subsidy-only and

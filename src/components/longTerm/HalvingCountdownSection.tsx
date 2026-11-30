@@ -1,7 +1,15 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { evaluateHalvingCyclePhase } from '../../utils/longTermAnalytics';
+import React, { useEffect, useMemo, useState } from 'react';
+import { AlertTriangle } from 'lucide-react';
+import type { HalvingEvent } from '../../types/longTerm';
+import {
+  evaluateAccumulationWindow,
+  evaluateFourYearCycleProgress,
+  resolveHalvingCycleBounds,
+  type FourYearCycleStageId,
+} from '../../utils/longTermAnalytics';
 
 interface HalvingCountdownSectionProps {
+  halvings?: HalvingEvent[];
   defaultHalvingDate: string;
   currentBlockHeight: number;
   nextHalvingBlock: number;
@@ -32,31 +40,59 @@ function formatUtcDate(ms: number): string {
   return new Date(ms).toISOString().slice(0, 10);
 }
 
-const ZERO_PARTS: DurationParts = { days: 0, hours: 0, minutes: 0, seconds: 0 };
+function formatCalendarMonthsElapsed(fromMs: number, toMs: number): string {
+  if (toMs <= fromMs) return '0.0';
+  const start = new Date(fromMs);
+  const end = new Date(toMs);
+  const monthDiff =
+    (end.getUTCFullYear() - start.getUTCFullYear()) * 12 +
+    (end.getUTCMonth() - start.getUTCMonth()) +
+    (end.getUTCDate() - start.getUTCDate()) / 30.4375;
+  return Math.max(0, monthDiff).toFixed(1);
+}
 
-// Average ~4 years (210,000 blocks * 600s = 126,000,000s = ~1458.33 days)
-const CYCLE_LENGTH_MS = 210_000 * 600 * 1000;
+const SEGMENT_TONES: Record<
+  FourYearCycleStageId,
+  {
+    activeBg: string;
+    inactiveBg: string;
+    activeText: string;
+    inactiveText: string;
+    accentBar: string;
+  }
+> = {
+  bull: {
+    activeBg: 'bg-emerald-500/20',
+    inactiveBg: 'bg-emerald-950/20',
+    activeText: 'text-emerald-300',
+    inactiveText: 'text-slate-400',
+    accentBar: 'bg-emerald-400',
+  },
+  bear: {
+    activeBg: 'bg-rose-500/20',
+    inactiveBg: 'bg-rose-950/20',
+    activeText: 'text-rose-300',
+    inactiveText: 'text-slate-400',
+    accentBar: 'bg-rose-400',
+  },
+  post: {
+    activeBg: 'bg-sky-500/22',
+    inactiveBg: 'bg-slate-900/50',
+    activeText: 'text-sky-300',
+    inactiveText: 'text-slate-400',
+    accentBar: 'bg-sky-400',
+  },
+};
 
 export const HalvingCountdownSection: React.FC<HalvingCountdownSectionProps> = ({
+  halvings = [],
   defaultHalvingDate,
   currentBlockHeight,
   nextHalvingBlock,
   avgBlockIntervalSec,
 }) => {
-  // Base wall-clock timestamp updated once per second strictly inside this component
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [mountMs] = useState<number>(() => Date.now());
-
-  // Actual 4th halving reference timestamp (UTC)
-  const defaultHalvingMs = useMemo(() => {
-    const [y, m, d] = defaultHalvingDate.split('-').map(Number);
-    return Date.UTC(y, m - 1, d, 0, 0, 0);
-  }, [defaultHalvingDate]);
-
-  // Frozen last-displayed values for mutually exclusive Bull & Bear timers
-  const lastBullPartsRef = useRef<DurationParts>(ZERO_PARTS);
-  const lastBearPartsRef = useRef<DurationParts>(ZERO_PARTS);
-  const prevPhaseRef = useRef<'bull' | 'bear' | null>(null);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -65,84 +101,152 @@ export const HalvingCountdownSection: React.FC<HalvingCountdownSectionProps> = (
     return () => window.clearInterval(timer);
   }, []);
 
-  // Next halving countdown anchored to block height + avg block time
+  const effectiveHalvings = useMemo(() => {
+    if (halvings.length > 0) return halvings;
+    if (!defaultHalvingDate) return [];
+    return [
+      {
+        epoch: 4,
+        label: '4차 반감기 (기준)',
+        date: defaultHalvingDate,
+        daysSinceGenesis: 0,
+        blockHeight: 840_000,
+        rewardAfterBtc: 3.125,
+        isCurrentEpoch: true,
+      },
+    ];
+  }, [halvings, defaultHalvingDate]);
+
+  const hasValidBlockInputs =
+    Number.isFinite(currentBlockHeight) &&
+    currentBlockHeight > 0 &&
+    Number.isFinite(nextHalvingBlock) &&
+    nextHalvingBlock > currentBlockHeight &&
+    Number.isFinite(avgBlockIntervalSec) &&
+    avgBlockIntervalSec > 0;
+
   const elapsedSecSinceMount = Math.max(0, Math.floor((nowMs - mountMs) / 1000));
-  const baseRemainingBlocks = Math.max(0, nextHalvingBlock - currentBlockHeight);
-  const totalHalvingRemainingMs = Math.max(
-    0,
-    (baseRemainingBlocks * avgBlockIntervalSec - elapsedSecSinceMount) * 1000,
+  const baseRemainingBlocks = hasValidBlockInputs
+    ? Math.max(0, nextHalvingBlock - currentBlockHeight)
+    : 0;
+  const totalHalvingRemainingMs = hasValidBlockInputs
+    ? Math.max(0, (baseRemainingBlocks * avgBlockIntervalSec - elapsedSecSinceMount) * 1000)
+    : 0;
+
+  const liveNextHalvingMs = hasValidBlockInputs ? nowMs + totalHalvingRemainingMs : null;
+
+  const cycleBounds = useMemo(
+    () =>
+      resolveHalvingCycleBounds({
+        nowMs,
+        halvings: effectiveHalvings,
+        liveNextHalvingMs,
+        nextHalvingBlock,
+        avgBlockIntervalSec,
+      }),
+    [nowMs, effectiveHalvings, liveNextHalvingMs, nextHalvingBlock, avgBlockIntervalSec],
   );
-  const halvingParts = splitDurationMs(totalHalvingRemainingMs);
-  const estimatedHalvingDateStr = formatUtcDate(nowMs + totalHalvingRemainingMs);
+
+  const cycleProgress = useMemo(
+    () => (cycleBounds ? evaluateFourYearCycleProgress(nowMs, cycleBounds) : null),
+    [nowMs, cycleBounds],
+  );
+
+  const accumEval = useMemo(
+    () => (cycleBounds ? evaluateAccumulationWindow(nowMs, cycleBounds) : null),
+    [nowMs, cycleBounds],
+  );
+
+  if (!hasValidBlockInputs || !cycleBounds || !cycleProgress || !accumEval) {
+    return (
+      <section
+        id="halving-countdown"
+        className="mx-auto w-full max-w-[1440px] px-5 pt-8 pb-4"
+        aria-label="반감기 및 주기 데이터 오류"
+      >
+        <div className="border border-rose-900/60 bg-rose-950/20 p-5 flex items-start gap-3 text-xs text-rose-200">
+          <AlertTriangle className="h-4 w-4 text-rose-400 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <div className="font-semibold text-rose-100">
+              반감기 및 4년 주기 타이머 데이터 오류
+            </div>
+            <p className="text-rose-200/80">
+              실제 반감기 날짜 이력 또는 실시간 블록 생성 속도 데이터가 유효하지 않아 임의의 추정 타이머를 표시하지 않습니다. 데이터를 새로고침해 주세요.
+            </p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   const liveEstimatedBlock = Math.min(
     nextHalvingBlock,
     currentBlockHeight + Math.floor(elapsedSecSinceMount / avgBlockIntervalSec),
   );
-  const liveRemainingBlocks = Math.max(0, nextHalvingBlock - liveEstimatedBlock);
+  const liveRemainingBlocks = Math.max(0, cycleBounds.nextHalvingBlock - liveEstimatedBlock);
+  const halvingRemainingMs = Math.max(0, cycleBounds.nextHalvingMs - nowMs);
+  const halvingParts = splitDurationMs(halvingRemainingMs);
+  const estimatedHalvingDateStr = formatUtcDate(cycleBounds.nextHalvingMs);
 
-  // Mutually exclusive Bull / Bear evaluation anchored to actual halving date
-  const phaseEval = evaluateHalvingCyclePhase(nowMs, defaultHalvingMs, CYCLE_LENGTH_MS);
-  const isBullActive = phaseEval.activePhase === 'bull';
-  const isBearActive = phaseEval.activePhase === 'bear';
+  const accumParts = splitDurationMs(accumEval.countdownMs);
+  const isAccumActive = accumEval.status === 'active';
+  const isAccumBefore = accumEval.status === 'before';
 
-  // Handle phase transitions cleanly: freeze the outgoing timer, activate the incoming one
-  if (prevPhaseRef.current !== null && prevPhaseRef.current !== phaseEval.activePhase) {
-    if (prevPhaseRef.current === 'bear' && phaseEval.activePhase === 'bull') {
-      lastBearPartsRef.current = ZERO_PARTS;
-    } else if (prevPhaseRef.current === 'bull' && phaseEval.activePhase === 'bear') {
-      lastBullPartsRef.current = ZERO_PARTS;
-    }
-  }
-  prevPhaseRef.current = phaseEval.activePhase;
+  const displayWindowStartMs =
+    accumEval.status === 'ended_waiting_next'
+      ? accumEval.nextWindowStartMs
+      : accumEval.windowStartMs;
+  const displayWindowAnchor30mMs =
+    accumEval.status === 'ended_waiting_next'
+      ? accumEval.nextWindowAnchor30mMs
+      : accumEval.anchor30mMs;
+  const displayWindowEndMs =
+    accumEval.status === 'ended_waiting_next'
+      ? accumEval.nextWindowEndMs
+      : accumEval.windowEndMs;
 
-  const bullParts = isBullActive
-    ? splitDurationMs(phaseEval.bullEndMs - nowMs)
-    : lastBullPartsRef.current;
-
-  const bearParts = isBearActive
-    ? splitDurationMs(phaseEval.bearEndMs - nowMs)
-    : lastBearPartsRef.current;
-
-  if (isBullActive) {
-    lastBullPartsRef.current = bullParts;
-  }
-  if (isBearActive) {
-    lastBearPartsRef.current = bearParts;
-  }
+  const elapsedDays = Math.floor(cycleProgress.elapsedMs / 86_400_000);
+  const remainingDays = Math.max(0, Math.ceil(cycleProgress.remainingMs / 86_400_000));
+  const totalCycleDays = Math.round(cycleProgress.totalCycleMs / 86_400_000);
+  const elapsedMonthsText = formatCalendarMonthsElapsed(cycleBounds.currentHalvingMs, nowMs);
 
   return (
     <section
       id="halving-countdown"
       className="mx-auto w-full max-w-[1440px] px-5 pt-8 pb-4 space-y-4"
-      aria-label="반감기 및 역사적 사이클 카운트다운"
+      aria-label="반감기 및 4년 주기 · 적립매수 구간 타이머"
     >
       {/* Header */}
       <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-slate-800/80 pb-3">
         <div>
           <h2 className="font-display text-lg font-semibold text-slate-100">
-            반감기 및 역사적 상승·하락 사이클 카운트다운
+            반감기 카운트다운 · 4년 주기 및 적립매수 구간
           </h2>
           <p className="mt-1 text-xs text-slate-400">
-            하락 구간은 반감기 이후 18개월~30개월로 정의되며, 상승 구간은 그 여집합으로 상호 배타적으로 작동합니다.
+            실제 반감기 날짜와 실시간 블록 생성 속도 기준으로 4년 주기 진행 위치와 적립매수 구간(+24~36개월)을 계산합니다.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 font-mono-tabular">
-          <span>기준 4차 반감기 {defaultHalvingDate}</span>
+          <span>
+            기준 {cycleBounds.currentEpoch}차 반감기 {cycleBounds.currentHalvingDate}
+          </span>
           <span aria-hidden="true">·</span>
           <span>실시간 블록 #{liveEstimatedBlock.toLocaleString()}</span>
         </div>
       </div>
 
-      {/* 3 Horizontal Countdown Panels */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 border border-slate-800/80 bg-[#0C121E] divide-y lg:divide-y-0 lg:divide-x divide-slate-800/80">
+      {/* Top Row: 1. Halving Timer + 2. Accumulation Zone Timer */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* A. Next Halving Countdown */}
-        <div className="p-5 flex flex-col justify-between space-y-4">
+        <div className="border border-slate-800/80 bg-[#0C121E] p-5 flex flex-col justify-between space-y-4">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <div className="text-xs font-medium text-slate-400">다음 5차 반감기까지</div>
+              <div className="text-xs font-medium text-slate-400">
+                다음 {cycleBounds.nextEpoch}차 반감기까지
+              </div>
               <div className="mt-0.5 text-sm font-semibold text-slate-100">
-                블록 #1,050,000 도달 카운트다운
+                블록 #{cycleBounds.nextHalvingBlock.toLocaleString()} 도달 카운트다운
               </div>
             </div>
             <span className="font-mono-tabular text-xs font-medium text-sky-300">
@@ -160,11 +264,15 @@ export const HalvingCountdownSection: React.FC<HalvingCountdownSectionProps> = (
               <div className="text-[10px] text-slate-400">시간</div>
             </div>
             <div className="border border-slate-800/80 bg-[#090D16] py-2.5">
-              <div className="text-xl font-semibold text-slate-50">{pad2(halvingParts.minutes)}</div>
+              <div className="text-xl font-semibold text-slate-50">
+                {pad2(halvingParts.minutes)}
+              </div>
               <div className="text-[10px] text-slate-400">분</div>
             </div>
             <div className="border border-slate-800/80 bg-[#090D16] py-2.5">
-              <div className="text-xl font-semibold text-sky-300">{pad2(halvingParts.seconds)}</div>
+              <div className="text-xl font-semibold text-sky-300">
+                {pad2(halvingParts.seconds)}
+              </div>
               <div className="text-[10px] text-slate-400">초</div>
             </div>
           </div>
@@ -177,170 +285,290 @@ export const HalvingCountdownSection: React.FC<HalvingCountdownSectionProps> = (
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span>예상 날짜 (최근 평균 {(avgBlockIntervalSec / 60).toFixed(1)}분/블록 · 변동)</span>
+              <span>
+                예상 날짜 (최근 평균 {(avgBlockIntervalSec / 60).toFixed(1)}분/블록 · 변동)
+              </span>
               <span className="font-mono-tabular text-sky-300">{estimatedHalvingDateStr}</span>
             </div>
           </div>
         </div>
 
-        {/* B. Historical Bull Phase Countdown (Green) */}
+        {/* B. Accumulation Zone Timer (적립매수 구간: +24M ~ +36M, anchored at +30M) */}
         <div
-          className={`p-5 flex flex-col justify-between space-y-4 transition-colors ${
-            isBullActive ? 'bg-emerald-950/15' : 'bg-[#0A0E17] opacity-75'
+          className={`relative p-5 flex flex-col justify-between space-y-4 border transition-colors duration-300 ${
+            isAccumActive
+              ? 'border-[#D6AD58]/75 bg-[#0F0D09] shadow-[0_0_26px_rgba(214,173,88,0.16),inset_0_0_24px_rgba(214,173,88,0.06)]'
+              : 'border-slate-800/80 bg-[#0C121E]'
           }`}
         >
           <div className="flex items-start justify-between gap-2">
             <div>
-              <div className="text-xs font-medium text-emerald-400/90">역사적 상승 구간</div>
+              <div
+                className={`text-xs font-medium ${
+                  isAccumActive ? 'text-[#D6AD58]' : 'text-slate-400'
+                }`}
+              >
+                적립매수 구간 (반감기 +30개월 기준 ±6개월)
+              </div>
               <div className="mt-0.5 text-sm font-semibold text-slate-100">
-                상승 사이클 잔여 기간
+                {isAccumActive
+                  ? '적립매수 종료까지 남은 시간'
+                  : isAccumBefore
+                    ? '적립매수 시작까지 남은 시간'
+                    : `다음 ${cycleBounds.nextEpoch}차 반감기 적립매수 시작까지`}
               </div>
             </div>
             <span
               className={`font-mono-tabular text-xs font-semibold ${
-                isBullActive ? 'text-emerald-400' : 'text-slate-500'
+                isAccumActive ? 'text-[#E6C26E]' : 'text-slate-400'
               }`}
             >
-              {isBullActive ? '활성 · 카운트다운 중' : '비활성 · 정지'}
+              {isAccumActive
+                ? '활성 중 · 적립매수 구간'
+                : isAccumBefore
+                  ? '시작 전 · 대기'
+                  : '종료 후 · 다음 사이클 대기'}
             </span>
           </div>
 
           <div className="grid grid-cols-4 gap-2 text-center font-mono-tabular">
             <div
-              className={`border py-2.5 bg-[#090D16] ${
-                isBullActive ? 'border-emerald-500/35' : 'border-slate-800/80'
+              className={`border py-2.5 ${
+                isAccumActive
+                  ? 'border-[#D6AD58]/45 bg-[#151109]'
+                  : 'border-slate-800/80 bg-[#090D16]'
               }`}
             >
-              <div className={`text-xl font-semibold ${isBullActive ? 'text-emerald-300' : 'text-slate-500'}`}>
-                {bullParts.days}
+              <div
+                className={`text-xl font-semibold ${
+                  isAccumActive ? 'text-[#F3D283]' : 'text-slate-100'
+                }`}
+              >
+                {accumParts.days}
               </div>
               <div className="text-[10px] text-slate-400">일</div>
             </div>
             <div
-              className={`border py-2.5 bg-[#090D16] ${
-                isBullActive ? 'border-emerald-500/35' : 'border-slate-800/80'
+              className={`border py-2.5 ${
+                isAccumActive
+                  ? 'border-[#D6AD58]/45 bg-[#151109]'
+                  : 'border-slate-800/80 bg-[#090D16]'
               }`}
             >
-              <div className={`text-xl font-semibold ${isBullActive ? 'text-emerald-300' : 'text-slate-500'}`}>
-                {pad2(bullParts.hours)}
+              <div
+                className={`text-xl font-semibold ${
+                  isAccumActive ? 'text-[#F3D283]' : 'text-slate-100'
+                }`}
+              >
+                {pad2(accumParts.hours)}
               </div>
               <div className="text-[10px] text-slate-400">시간</div>
             </div>
             <div
-              className={`border py-2.5 bg-[#090D16] ${
-                isBullActive ? 'border-emerald-500/35' : 'border-slate-800/80'
+              className={`border py-2.5 ${
+                isAccumActive
+                  ? 'border-[#D6AD58]/45 bg-[#151109]'
+                  : 'border-slate-800/80 bg-[#090D16]'
               }`}
             >
-              <div className={`text-xl font-semibold ${isBullActive ? 'text-emerald-300' : 'text-slate-500'}`}>
-                {pad2(bullParts.minutes)}
+              <div
+                className={`text-xl font-semibold ${
+                  isAccumActive ? 'text-[#F3D283]' : 'text-slate-100'
+                }`}
+              >
+                {pad2(accumParts.minutes)}
               </div>
               <div className="text-[10px] text-slate-400">분</div>
             </div>
             <div
-              className={`border py-2.5 bg-[#090D16] ${
-                isBullActive ? 'border-emerald-500/35' : 'border-slate-800/80'
+              className={`border py-2.5 ${
+                isAccumActive
+                  ? 'border-[#D6AD58]/45 bg-[#151109]'
+                  : 'border-slate-800/80 bg-[#090D16]'
               }`}
             >
-              <div className={`text-xl font-semibold ${isBullActive ? 'text-emerald-400' : 'text-slate-500'}`}>
-                {pad2(bullParts.seconds)}
+              <div
+                className={`text-xl font-semibold ${
+                  isAccumActive ? 'text-[#D6AD58]' : 'text-slate-200'
+                }`}
+              >
+                {pad2(accumParts.seconds)}
               </div>
               <div className="text-[10px] text-slate-400">초</div>
             </div>
           </div>
 
-          <div className="space-y-1 text-xs text-slate-400 border-t border-slate-800/70 pt-3">
+          <div
+            className={`space-y-1 text-xs border-t pt-3 ${
+              isAccumActive
+                ? 'border-[#D6AD58]/25 text-slate-300'
+                : 'border-slate-800/70 text-slate-400'
+            }`}
+          >
             <div className="flex items-center justify-between">
-              <span>판정 기준</span>
-              <span className="text-slate-300">하락 구간(+18~30M) 외 여집합</span>
+              <span>
+                {accumEval.status === 'ended_waiting_next'
+                  ? `다음 사이클 중심 (+30M) · 현 사이클 ${formatUtcDate(accumEval.windowEndMs)} 종료`
+                  : '중심 기준점 (반감기 +30개월)'}
+              </span>
+              <span
+                className={`font-mono-tabular ${
+                  isAccumActive ? 'text-[#E6C26E]' : 'text-slate-200'
+                }`}
+              >
+                {formatUtcDate(displayWindowAnchor30mMs)}
+              </span>
             </div>
             <div className="flex items-center justify-between">
-              <span>{isBullActive ? '현재 상승 구간 종료 예정' : '현재 상태'}</span>
-              <span className="font-mono-tabular text-emerald-300">
-                {isBullActive
-                  ? formatUtcDate(phaseEval.bullEndMs)
-                  : '하락 구간 진행 중 (타이머 정지)'}
+              <span>
+                {accumEval.status === 'ended_waiting_next'
+                  ? `다음 적립매수 구간 (+24M ~ +36M · 12개월)`
+                  : '적립매수 구간 (+24M ~ +36M · 12개월)'}
+              </span>
+              <span
+                className={`font-mono-tabular ${
+                  isAccumActive ? 'text-[#F3D283]' : 'text-slate-200'
+                }`}
+              >
+                {formatUtcDate(displayWindowStartMs)} ~ {formatUtcDate(displayWindowEndMs)}
               </span>
             </div>
           </div>
         </div>
+      </div>
 
-        {/* C. Historical Bear Phase Countdown (Red) */}
-        <div
-          className={`p-5 flex flex-col justify-between space-y-4 transition-colors ${
-            isBearActive ? 'bg-rose-950/15' : 'bg-[#0A0E17] opacity-75'
-          }`}
-        >
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <div className="text-xs font-medium text-rose-400/90">역사적 하락 구간</div>
-              <div className="mt-0.5 text-sm font-semibold text-slate-100">
-                반감기 +18M ~ +30M 하락 윈도우
-              </div>
-            </div>
-            <span
-              className={`font-mono-tabular text-xs font-semibold ${
-                isBearActive ? 'text-rose-400' : 'text-slate-500'
-              }`}
-            >
-              {isBearActive ? '활성 · 카운트다운 중' : '비활성 · 정지'}
+      {/* Bottom Row: Unified 4-Year Cycle Horizontal Progress Bar */}
+      <div className="border border-slate-800/80 bg-[#0C121E] p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="text-sm font-semibold text-slate-100">
+              4년 주기 진행 바 ({cycleBounds.currentEpoch}차 반감기 → {cycleBounds.nextEpoch}차 반감기)
+            </span>
+            <span className="font-mono-tabular text-xs font-medium text-sky-300">
+              현재: {cycleProgress.activeStageLabel}
             </span>
           </div>
 
-          <div className="grid grid-cols-4 gap-2 text-center font-mono-tabular">
-            <div
-              className={`border py-2.5 bg-[#090D16] ${
-                isBearActive ? 'border-rose-500/35' : 'border-slate-800/80'
-              }`}
-            >
-              <div className={`text-xl font-semibold ${isBearActive ? 'text-rose-300' : 'text-slate-500'}`}>
-                {bearParts.days}
-              </div>
-              <div className="text-[10px] text-slate-400">일</div>
-            </div>
-            <div
-              className={`border py-2.5 bg-[#090D16] ${
-                isBearActive ? 'border-rose-500/35' : 'border-slate-800/80'
-              }`}
-            >
-              <div className={`text-xl font-semibold ${isBearActive ? 'text-rose-300' : 'text-slate-500'}`}>
-                {pad2(bearParts.hours)}
-              </div>
-              <div className="text-[10px] text-slate-400">시간</div>
-            </div>
-            <div
-              className={`border py-2.5 bg-[#090D16] ${
-                isBearActive ? 'border-rose-500/35' : 'border-slate-800/80'
-              }`}
-            >
-              <div className={`text-xl font-semibold ${isBearActive ? 'text-rose-300' : 'text-slate-500'}`}>
-                {pad2(bearParts.minutes)}
-              </div>
-              <div className="text-[10px] text-slate-400">분</div>
-            </div>
-            <div
-              className={`border py-2.5 bg-[#090D16] ${
-                isBearActive ? 'border-rose-500/35' : 'border-slate-800/80'
-              }`}
-            >
-              <div className={`text-xl font-semibold ${isBearActive ? 'text-rose-400' : 'text-slate-500'}`}>
-                {pad2(bearParts.seconds)}
-              </div>
-              <div className="text-[10px] text-slate-400">초</div>
-            </div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono-tabular text-slate-300">
+            <span>
+              경과 <strong className="text-slate-100">{elapsedDays.toLocaleString()}일</strong> ({elapsedMonthsText}개월 차)
+            </span>
+            <span className="text-slate-600" aria-hidden="true">
+              ·
+            </span>
+            <span>
+              다음 반감기까지 <strong className="text-sky-300">{remainingDays.toLocaleString()}일</strong> 남음
+            </span>
+            <span className="text-slate-600" aria-hidden="true">
+              ·
+            </span>
+            <span>
+              전체 <strong className="text-slate-100">{totalCycleDays.toLocaleString()}일</strong> 기준{' '}
+              <strong className="text-slate-100">{cycleProgress.progressPct.toFixed(1)}%</strong>
+            </span>
+          </div>
+        </div>
+
+        {/* Horizontal Segmented Bar + Current Position Marker */}
+        <div className="relative pt-6 pb-2">
+          {/* Current Position Floating Marker */}
+          <div
+            className="pointer-events-none absolute top-0 z-20 -translate-x-1/2 flex flex-col items-center"
+            style={{ left: `${cycleProgress.progressPct}%` }}
+          >
+            <span className="whitespace-nowrap bg-slate-100 px-1.5 py-0.5 font-mono-tabular text-[10px] font-semibold text-[#090D16]">
+              현재 {cycleProgress.progressPct.toFixed(1)}%
+            </span>
+            <span className="h-2 w-px bg-slate-100" />
           </div>
 
-          <div className="space-y-1 text-xs text-slate-400 border-t border-slate-800/70 pt-3">
-            <div className="flex items-center justify-between">
-              <span>기준 적용 상태</span>
-              <span className="text-slate-300 font-mono-tabular">실제 4차 반감기 ({defaultHalvingDate})</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span>하락 윈도우 (+18M ~ +30M)</span>
-              <span className="font-mono-tabular text-rose-300">
-                {formatUtcDate(phaseEval.bearStartMs)} ~ {formatUtcDate(phaseEval.bearEndMs)}
-              </span>
-            </div>
+          {/* Segmented Bar Track */}
+          <div
+            className="relative flex h-11 w-full overflow-hidden border border-slate-700/80 bg-[#080C14]"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Number(cycleProgress.progressPct.toFixed(1))}
+            aria-label="비트코인 4년 반감기 주기 진행률"
+          >
+            {cycleProgress.segments.map((seg, idx) => {
+              const tone = SEGMENT_TONES[seg.id];
+              return (
+                <div
+                  key={seg.id}
+                  style={{ width: `${seg.widthPct}%` }}
+                  className={`relative flex flex-col items-center justify-center px-1.5 text-center transition-colors ${
+                    idx > 0 ? 'border-l border-slate-700/80' : ''
+                  } ${seg.isActive ? tone.activeBg : tone.inactiveBg}`}
+                >
+                  {seg.isActive && (
+                    <span
+                      aria-hidden="true"
+                      className={`absolute inset-x-0 top-0 h-0.5 ${tone.accentBar}`}
+                    />
+                  )}
+                  <span
+                    className={`truncate text-[11px] font-semibold ${
+                      seg.isActive ? tone.activeText : tone.inactiveText
+                    }`}
+                  >
+                    {seg.label}
+                  </span>
+                  <span className="hidden sm:block truncate font-mono-tabular text-[10px] text-slate-400">
+                    {seg.shortPeriod}
+                  </span>
+                </div>
+              );
+            })}
+
+            {/* Current Vertical Position Line */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 z-10 w-0.5 -translate-x-1/2 bg-slate-50 shadow-[0_0_10px_rgba(248,250,252,0.85)]"
+              style={{ left: `${cycleProgress.progressPct}%` }}
+            />
           </div>
+        </div>
+
+        {/* Segment Legend & Exact UTC Calendar Boundaries */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          {cycleProgress.segments.map((seg) => {
+            const tone = SEGMENT_TONES[seg.id];
+            return (
+              <div
+                key={seg.id}
+                className={`border px-3 py-2 flex items-center justify-between gap-2 ${
+                  seg.isActive
+                    ? 'border-slate-600/90 bg-[#111827]'
+                    : 'border-slate-800/80 bg-[#090D16]'
+                }`}
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className={`h-2 w-2 shrink-0 ${tone.accentBar}`} aria-hidden="true" />
+                    <span
+                      className={`font-semibold ${
+                        seg.isActive ? tone.activeText : 'text-slate-300'
+                      }`}
+                    >
+                      {seg.label}
+                    </span>
+                    <span className="font-mono-tabular text-[11px] text-slate-400">
+                      ({seg.shortPeriod})
+                    </span>
+                  </div>
+                  <div className="mt-0.5 font-mono-tabular text-[11px] text-slate-400 truncate">
+                    {formatUtcDate(seg.startMs)} ~ {formatUtcDate(seg.endMs)}
+                  </div>
+                </div>
+                {seg.isActive && (
+                  <span className={`shrink-0 font-mono-tabular text-[10px] font-semibold ${tone.activeText}`}>
+                    진행 중
+                  </span>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

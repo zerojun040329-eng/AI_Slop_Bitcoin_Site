@@ -542,6 +542,46 @@ export const PowerLawChart: React.FC<PowerLawChartProps> = ({
     return items;
   }, [showHalvings, halvings, minDays, maxDays, daysToX]);
 
+  // Accumulation Zones (+24M ~ +36M from each actual halving): soft gold vertical bands without dashed borders
+  const accumulationBands = useMemo(() => {
+    const bands: Array<{
+      key: string;
+      epoch: number;
+      x1: number;
+      x2: number;
+      width: number;
+    }> = [];
+
+    for (const h of halvings) {
+      if (h.isProjected) continue;
+      const [y, m, d] = h.date.split('-').map(Number);
+      if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) continue;
+      const baseMs = Date.UTC(y, m - 1, d, 0, 0, 0);
+
+      const startDate = new Date(addCalendarMonthsUtc(baseMs, 24)).toISOString().slice(0, 10);
+      const endDate = new Date(addCalendarMonthsUtc(baseMs, 36)).toISOString().slice(0, 10);
+      const startDays = daysSinceGenesisFromIso(startDate);
+      const endDays = daysSinceGenesisFromIso(endDate);
+
+      if (endDays < minDays || startDays > maxDays) continue;
+
+      const x1 = daysToX(Math.max(minDays, startDays));
+      const x2 = daysToX(Math.min(maxDays, endDays));
+      const width = Math.max(0, x2 - x1);
+      if (width > 0) {
+        bands.push({
+          key: `accum-${h.epoch}`,
+          epoch: h.epoch,
+          x1,
+          x2,
+          width,
+        });
+      }
+    }
+
+    return bands;
+  }, [halvings, minDays, maxDays, daysToX]);
+
   const isDefaultView =
     Math.abs(view.zoomX - 1) < 0.01 &&
     Math.abs(view.zoomY - 1) < 0.01 &&
@@ -719,6 +759,31 @@ export const PowerLawChart: React.FC<PowerLawChartProps> = ({
             <clipPath id="powerlaw-plot-clip">
               <rect x={plotLeft} y={plotTop} width={plotW} height={plotH} />
             </clipPath>
+            <clipPath id="accumulation-zones-clip">
+              {accumulationBands.map((band) => (
+                <rect
+                  key={`clip-${band.key}`}
+                  x={band.x1}
+                  y={plotTop}
+                  width={band.width}
+                  height={plotH}
+                />
+              ))}
+            </clipPath>
+            <linearGradient id="accumulation-zone-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#D6AD58" stopOpacity="0.06" />
+              <stop offset="50%" stopColor="#D6AD58" stopOpacity="0.14" />
+              <stop offset="100%" stopColor="#D6AD58" stopOpacity="0.06" />
+            </linearGradient>
+            <filter id="accumulation-line-glow" x="-15%" y="-15%" width="130%" height="130%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="3.2" result="blurWide" />
+              <feGaussianBlur in="SourceGraphic" stdDeviation="1.1" result="blurTight" />
+              <feMerge>
+                <feMergeNode in="blurWide" />
+                <feMergeNode in="blurTight" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
           </defs>
 
           {/* Top Chart Title & Scale Caption */}
@@ -801,6 +866,20 @@ export const PowerLawChart: React.FC<PowerLawChartProps> = ({
               />
             )}
 
+            {/* Accumulation Zone Vertical Soft Gold Shading (+24M ~ +36M, no dashed borders) */}
+            {accumulationBands.map((band) => (
+              <rect
+                key={band.key}
+                x={band.x1}
+                y={plotTop}
+                width={band.width}
+                height={plotH}
+                fill="url(#accumulation-zone-fill)"
+                stroke="none"
+                className="pointer-events-none"
+              />
+            ))}
+
             {/* Cycle Transition Dashed Vertical Lines: +18M Bear (Red) & +30M Bull (Green) */}
             {showHalvings &&
               cycleLines.map((c) => {
@@ -882,6 +961,29 @@ export const PowerLawChart: React.FC<PowerLawChartProps> = ({
               strokeWidth={1.6}
               strokeLinejoin="miter"
             />
+
+            {/* Glowing Gold Price Line strictly inside Accumulation Zones (+24M ~ +36M) */}
+            {accumulationBands.length > 0 && (
+              <g clipPath="url(#accumulation-zones-clip)" className="pointer-events-none">
+                <polyline
+                  points={pricePolyline}
+                  fill="none"
+                  stroke="#D6AD58"
+                  strokeWidth={4.5}
+                  strokeLinejoin="miter"
+                  opacity={0.36}
+                  filter="url(#accumulation-line-glow)"
+                />
+                <polyline
+                  points={pricePolyline}
+                  fill="none"
+                  stroke="#F3D283"
+                  strokeWidth={2.0}
+                  strokeLinejoin="miter"
+                  filter="url(#accumulation-line-glow)"
+                />
+              </g>
+            )}
 
             {/* Current Spot Price Marker */}
             <circle cx={currentSpotX} cy={currentSpotY} r={8} fill="#38BDF8" opacity={0.18} />
@@ -1167,6 +1269,9 @@ export const PowerLawChart: React.FC<PowerLawChartProps> = ({
               9단계 표준편차 밴드
             </span>
           )}
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-3.5 bg-[#D6AD58]/25 inline-block" /> 적립매수 구간 (+24~36M)
+          </span>
           {showHalvings && (
             <>
               <span className="inline-flex items-center gap-1.5">

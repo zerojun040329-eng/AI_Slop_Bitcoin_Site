@@ -64,9 +64,10 @@ export const LongTermDashboardPage: React.FC<LongTermDashboardPageProps> = ({
         isRefreshing={isRefreshing}
       />
 
-      {/* 2. Middle: Halving & Mutually Exclusive Bull/Bear Cycle Countdowns */}
+      {/* 2. Middle: Halving Countdown, Accumulation Zone & 4-Year Cycle Progress */}
       <HalvingCountdownSection
-        defaultHalvingDate={lastHalving?.date ?? '2024-04-20'}
+        halvings={dataset.halvings}
+        defaultHalvingDate={lastHalving?.date ?? ''}
         currentBlockHeight={dataset.currentBlockHeight}
         nextHalvingBlock={dataset.nextHalvingBlock}
         avgBlockIntervalSec={dataset.avgBlockIntervalSec}
