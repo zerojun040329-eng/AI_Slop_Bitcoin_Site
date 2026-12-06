@@ -6,6 +6,8 @@ import { AnalysisController } from './src/quant/analysisController.ts';
 import { MarketNetworkService } from './server/marketNetwork/services/marketNetworkService.ts';
 import { createMarketNetworkRouter } from './server/marketNetwork/routes/marketNetworkRoutes.ts';
 import { ObservatoryService } from './server/observatory/observatoryService.ts';
+import { DatService } from './server/dat/datService.ts';
+import { createDatRouter } from './server/dat/datRoutes.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -652,6 +654,18 @@ async function createServer() {
       });
     }
   });
+
+  // 7. DAT (Digital Asset Treasury) Analytics Pipeline
+  const datService = new DatService({
+    getBtcSpotUsd: async () => (await getDeribitSpot()).data.indexPrice,
+    getBtcDailyHistory: async () => {
+      const res = await getCoinMetricsHistory();
+      return res.data
+        .filter((r): r is typeof r & { priceUsd: number } => r.priceUsd !== null)
+        .map((r) => ({ date: r.date, priceUsd: r.priceUsd }));
+    },
+  });
+  app.use('/api/dat', createDatRouter(datService));
 
   if (!IS_PROD) {
     const { createServer: createViteServer } = await import('vite');

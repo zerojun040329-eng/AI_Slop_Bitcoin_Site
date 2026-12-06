@@ -85,7 +85,7 @@ export const SharedNodeMorphOverlay: React.FC<SharedNodeMorphOverlayProps> = ({
 
         <div className="flex flex-col items-center justify-center text-center px-2 select-none">
           <span
-            className="font-bold text-[#F2F5F7] leading-tight"
+            className="font-bold text-neutral-950 dark:text-neutral-50 leading-tight"
             style={{
               fontFamily: 'var(--font-display)',
               fontSize: isEntering ? 14 : 13,
@@ -94,7 +94,7 @@ export const SharedNodeMorphOverlay: React.FC<SharedNodeMorphOverlayProps> = ({
             {snapshot.label}
           </span>
           <span
-            className="font-mono-tabular text-[#F2F5F7]/85 mt-0.5 leading-tight"
+            className="font-mono-tabular text-neutral-800 dark:text-neutral-200 mt-0.5 leading-tight"
             style={{ fontSize: 11.5 }}
           >
             {snapshot.primaryText}

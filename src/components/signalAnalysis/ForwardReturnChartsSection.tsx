@@ -51,12 +51,12 @@ export const ForwardReturnChartsSection: React.FC<ForwardReturnChartsSectionProp
     const colW = iw / Math.max(1, horizonStats.length);
 
     return (
-      <div className="rounded-lg border border-slate-800 bg-[#0C121E] p-4">
+      <div className="rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/50 p-4">
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-xs font-semibold text-slate-200">
+          <h3 className="text-xs font-semibold text-neutral-950 dark:text-neutral-50">
             시계별 평균 수익률 및 95% 블록 부트스트랩 신뢰구간
           </h3>
-          <span className="text-[11px] text-slate-400">점선 마커: 전체 시장 무조건부 평균</span>
+          <span className="text-[11px] text-neutral-500 dark:text-neutral-400">점선 마커: 전체 시장 무조건부 평균</span>
         </div>
         <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-auto">
           {[minY, 0, maxY].map((val, i) => (
@@ -66,14 +66,14 @@ export const ForwardReturnChartsSection: React.FC<ForwardReturnChartsSectionProp
                 x2={w - pad.right}
                 y1={yOf(val)}
                 y2={yOf(val)}
-                stroke={val === 0 ? '#475569' : '#1E293B'}
+                stroke={val === 0 ? 'var(--chart-zero)' : 'var(--chart-grid)'}
                 strokeDasharray={val === 0 ? undefined : '3 3'}
               />
               <text
                 x={pad.left - 6}
                 y={yOf(val) + 3}
                 textAnchor="end"
-                fill="#64748B"
+                fill="var(--chart-axis)"
                 fontSize="10"
                 className="font-mono-tabular"
               >
@@ -92,10 +92,10 @@ export const ForwardReturnChartsSection: React.FC<ForwardReturnChartsSectionProp
 
             const barColor =
               mean === null
-                ? '#475569'
+                ? 'var(--chart-zero)'
                 : mean >= 0
-                  ? '#10B981'
-                  : '#F43F5E';
+                  ? '#EA580C'
+                  : 'var(--chart-ink)';
 
             return (
               <g key={s.horizon}>
@@ -107,9 +107,9 @@ export const ForwardReturnChartsSection: React.FC<ForwardReturnChartsSectionProp
                       width={28}
                       height={Math.max(2, Math.abs(yOf(mean) - zeroY))}
                       fill={barColor}
-                      fillOpacity={0.35}
+                      fillOpacity={0.22}
                       stroke={barColor}
-                      strokeWidth="1"
+                      strokeWidth="1.2"
                     />
                     {lo !== null && hi !== null && (
                       <>
@@ -118,11 +118,11 @@ export const ForwardReturnChartsSection: React.FC<ForwardReturnChartsSectionProp
                           x2={cx}
                           y1={yOf(hi)}
                           y2={yOf(lo)}
-                          stroke="#E2E8F0"
+                          stroke="var(--chart-ink)"
                           strokeWidth="1.3"
                         />
-                        <line x1={cx - 5} x2={cx + 5} y1={yOf(hi)} y2={yOf(hi)} stroke="#E2E8F0" strokeWidth="1.3" />
-                        <line x1={cx - 5} x2={cx + 5} y1={yOf(lo)} y2={yOf(lo)} stroke="#E2E8F0" strokeWidth="1.3" />
+                        <line x1={cx - 5} x2={cx + 5} y1={yOf(hi)} y2={yOf(hi)} stroke="var(--chart-ink)" strokeWidth="1.3" />
+                        <line x1={cx - 5} x2={cx + 5} y1={yOf(lo)} y2={yOf(lo)} stroke="var(--chart-ink)" strokeWidth="1.3" />
                       </>
                     )}
                   </>
@@ -134,7 +134,7 @@ export const ForwardReturnChartsSection: React.FC<ForwardReturnChartsSectionProp
                     x2={cx + 18}
                     y1={yOf(base)}
                     y2={yOf(base)}
-                    stroke="#F59E0B"
+                    stroke="var(--chart-axis)"
                     strokeWidth="1.6"
                     strokeDasharray="3 2"
                   />
@@ -144,7 +144,7 @@ export const ForwardReturnChartsSection: React.FC<ForwardReturnChartsSectionProp
                   x={cx}
                   y={h - 10}
                   textAnchor="middle"
-                  fill="#94A3B8"
+                  fill="var(--chart-axis)"
                   fontSize="10.5"
                   className="font-mono-tabular"
                 >
@@ -172,12 +172,12 @@ export const ForwardReturnChartsSection: React.FC<ForwardReturnChartsSectionProp
     const colW = iw / Math.max(1, horizonStats.length);
 
     return (
-      <div className="rounded-lg border border-slate-800 bg-[#0C121E] p-4">
+      <div className="rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/50 p-4">
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-xs font-semibold text-slate-200">
+          <h3 className="text-xs font-semibold text-neutral-950 dark:text-neutral-50">
             시계별 상승 승률(%) vs 전체 시장 기준 승률
           </h3>
-          <span className="text-[11px] text-slate-400">기준선: 50.0% / 주황: 시장 평균</span>
+          <span className="text-[11px] text-neutral-500 dark:text-neutral-400">기준선: 50.0% / 점선: 시장 평균</span>
         </div>
         <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-auto">
           {[30, 40, 50, 60, 70].map((val) => (
@@ -187,14 +187,14 @@ export const ForwardReturnChartsSection: React.FC<ForwardReturnChartsSectionProp
                 x2={w - pad.right}
                 y1={yOf(val)}
                 y2={yOf(val)}
-                stroke={val === 50 ? '#475569' : '#1E293B'}
+                stroke={val === 50 ? 'var(--chart-zero)' : 'var(--chart-grid)'}
                 strokeDasharray={val === 50 ? undefined : '3 3'}
               />
               <text
                 x={pad.left - 6}
                 y={yOf(val) + 3}
                 textAnchor="end"
-                fill="#64748B"
+                fill="var(--chart-axis)"
                 fontSize="10"
                 className="font-mono-tabular"
               >
@@ -209,10 +209,10 @@ export const ForwardReturnChartsSection: React.FC<ForwardReturnChartsSectionProp
             const baseWin = s.baselineWinRatePct;
             const barColor =
               win === null
-                ? '#475569'
+                ? 'var(--chart-zero)'
                 : win >= (baseWin ?? 50)
-                  ? '#38BDF8'
-                  : '#94A3B8';
+                  ? '#EA580C'
+                  : 'var(--chart-axis)';
 
             return (
               <g key={s.horizon}>
@@ -224,15 +224,15 @@ export const ForwardReturnChartsSection: React.FC<ForwardReturnChartsSectionProp
                       width={28}
                       height={Math.max(2, yOf(minY) - yOf(win))}
                       fill={barColor}
-                      fillOpacity={0.38}
+                      fillOpacity={0.24}
                       stroke={barColor}
-                      strokeWidth="1"
+                      strokeWidth="1.2"
                     />
                     <text
                       x={cx}
                       y={yOf(win) - 5}
                       textAnchor="middle"
-                      fill="#E2E8F0"
+                      fill="var(--chart-ink)"
                       fontSize="9.5"
                       className="font-mono-tabular"
                     >
@@ -246,7 +246,7 @@ export const ForwardReturnChartsSection: React.FC<ForwardReturnChartsSectionProp
                     x2={cx + 18}
                     y1={yOf(baseWin)}
                     y2={yOf(baseWin)}
-                    stroke="#F59E0B"
+                    stroke="var(--chart-ink)"
                     strokeWidth="1.6"
                     strokeDasharray="3 2"
                   />
@@ -255,7 +255,7 @@ export const ForwardReturnChartsSection: React.FC<ForwardReturnChartsSectionProp
                   x={cx}
                   y={h - 10}
                   textAnchor="middle"
-                  fill="#94A3B8"
+                  fill="var(--chart-axis)"
                   fontSize="10.5"
                   className="font-mono-tabular"
                 >
@@ -290,12 +290,12 @@ export const ForwardReturnChartsSection: React.FC<ForwardReturnChartsSectionProp
     const colW = iw / Math.max(1, horizonStats.length);
 
     return (
-      <div className="rounded-lg border border-slate-800 bg-[#0C121E] p-4">
+      <div className="rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/50 p-4">
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-xs font-semibold text-slate-200">
+          <h3 className="text-xs font-semibold text-neutral-950 dark:text-neutral-50">
             수익률 분위수 분포 (5% · 25% · 중앙값 · 75% · 95%)
           </h3>
-          <span className="text-[11px] text-slate-400">꼬리 위험(Tail Risk) 비대칭 확인</span>
+          <span className="text-[11px] text-neutral-500 dark:text-neutral-400">꼬리 위험(Tail Risk) 비대칭 확인</span>
         </div>
         <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-auto">
           {[minY, 0, maxY].map((val, i) => (
@@ -305,14 +305,14 @@ export const ForwardReturnChartsSection: React.FC<ForwardReturnChartsSectionProp
                 x2={w - pad.right}
                 y1={yOf(val)}
                 y2={yOf(val)}
-                stroke={val === 0 ? '#475569' : '#1E293B'}
+                stroke={val === 0 ? 'var(--chart-zero)' : 'var(--chart-grid)'}
                 strokeDasharray={val === 0 ? undefined : '3 3'}
               />
               <text
                 x={pad.left - 6}
                 y={yOf(val) + 3}
                 textAnchor="end"
-                fill="#64748B"
+                fill="var(--chart-axis)"
                 fontSize="10"
                 className="font-mono-tabular"
               >
@@ -337,7 +337,7 @@ export const ForwardReturnChartsSection: React.FC<ForwardReturnChartsSectionProp
                   x={cx}
                   y={h - 10}
                   textAnchor="middle"
-                  fill="#64748B"
+                  fill="var(--chart-axis)"
                   fontSize="10"
                 >
                   {s.horizon}
@@ -353,25 +353,25 @@ export const ForwardReturnChartsSection: React.FC<ForwardReturnChartsSectionProp
 
             return (
               <g key={s.horizon}>
-                <line x1={cx} x2={cx} y1={y95} y2={y05} stroke="#64748B" strokeWidth="1.2" />
-                <line x1={cx - 6} x2={cx + 6} y1={y95} y2={y95} stroke="#64748B" strokeWidth="1.2" />
-                <line x1={cx - 6} x2={cx + 6} y1={y05} y2={y05} stroke="#64748B" strokeWidth="1.2" />
+                <line x1={cx} x2={cx} y1={y95} y2={y05} stroke="var(--chart-axis)" strokeWidth="1.2" />
+                <line x1={cx - 6} x2={cx + 6} y1={y95} y2={y95} stroke="var(--chart-axis)" strokeWidth="1.2" />
+                <line x1={cx - 6} x2={cx + 6} y1={y05} y2={y05} stroke="var(--chart-axis)" strokeWidth="1.2" />
                 <rect
                   x={cx - 13}
                   y={y75}
                   width={26}
                   height={Math.max(2, y25 - y75)}
-                  fill="#38BDF8"
-                  fillOpacity={0.22}
-                  stroke="#38BDF8"
+                  fill="#EA580C"
+                  fillOpacity={0.18}
+                  stroke="#EA580C"
                   strokeWidth="1.2"
                 />
-                <line x1={cx - 13} x2={cx + 13} y1={y50} y2={y50} stroke="#F8FAFC" strokeWidth="2" />
+                <line x1={cx - 13} x2={cx + 13} y1={y50} y2={y50} stroke="var(--chart-ink)" strokeWidth="2" />
                 <text
                   x={cx}
                   y={h - 10}
                   textAnchor="middle"
-                  fill="#94A3B8"
+                  fill="var(--chart-axis)"
                   fontSize="10.5"
                   className="font-mono-tabular"
                 >
@@ -397,9 +397,9 @@ export const ForwardReturnChartsSection: React.FC<ForwardReturnChartsSectionProp
     const maxCount = Math.max(1, ...bins.map((b) => b.count));
 
     return (
-      <div className="rounded-lg border border-slate-800 bg-[#0C121E] p-4">
+      <div className="rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/50 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <h3 className="text-xs font-semibold text-slate-200">
+          <h3 className="text-xs font-semibold text-neutral-950 dark:text-neutral-50">
             후행 수익률 히스토그램 ({activeHist?.koreanLabel})
           </h3>
           <div className="flex items-center gap-1">
@@ -408,10 +408,10 @@ export const ForwardReturnChartsSection: React.FC<ForwardReturnChartsSectionProp
                 key={s.horizon}
                 type="button"
                 onClick={() => setSelectedHistHorizon(s.horizon)}
-                className={`px-2 py-0.5 text-[11px] rounded font-mono-tabular cursor-pointer transition-colors ${
+                className={`px-2 py-0.5 text-[11px] rounded font-mono-tabular cursor-pointer transition-colors border ${
                   selectedHistHorizon === s.horizon
-                    ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
-                    : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                    ? 'border-neutral-900 dark:border-neutral-100 bg-neutral-950 dark:bg-neutral-100 text-white dark:text-neutral-950 font-medium'
+                    : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 border-transparent'
                 }`}
               >
                 {s.horizon}
@@ -427,7 +427,7 @@ export const ForwardReturnChartsSection: React.FC<ForwardReturnChartsSectionProp
               x2={pad.left + iw * 0.5}
               y1={pad.top}
               y2={h - pad.bottom}
-              stroke="#475569"
+              stroke="var(--chart-zero)"
               strokeDasharray="3 3"
             />
             {bins.map((bin, idx) => {
@@ -436,7 +436,7 @@ export const ForwardReturnChartsSection: React.FC<ForwardReturnChartsSectionProp
               const barH = (bin.count / maxCount) * ih;
               const y = pad.top + ih - barH;
               const mid = (bin.from + bin.to) * 0.5;
-              const color = mid >= 0 ? '#10B981' : '#F43F5E';
+              const color = mid >= 0 ? '#EA580C' : 'var(--chart-ink)';
               return (
                 <g key={idx}>
                   <rect
@@ -445,16 +445,16 @@ export const ForwardReturnChartsSection: React.FC<ForwardReturnChartsSectionProp
                     width={Math.max(4, bw - 4)}
                     height={barH}
                     fill={color}
-                    fillOpacity={0.45}
+                    fillOpacity={0.28}
                     stroke={color}
-                    strokeWidth="0.8"
+                    strokeWidth="0.9"
                   />
                   {bin.count > 0 && (
                     <text
                       x={x + Math.max(2, (bw - 4) * 0.5)}
                       y={Math.max(pad.top + 8, y - 3)}
                       textAnchor="middle"
-                      fill="#94A3B8"
+                      fill="var(--chart-ink-soft)"
                       fontSize="9"
                       className="font-mono-tabular"
                     >
@@ -466,7 +466,7 @@ export const ForwardReturnChartsSection: React.FC<ForwardReturnChartsSectionProp
                       x={x + bw * 0.5}
                       y={h - 10}
                       textAnchor="middle"
-                      fill="#64748B"
+                      fill="var(--chart-axis)"
                       fontSize="9.5"
                       className="font-mono-tabular"
                     >
@@ -479,7 +479,7 @@ export const ForwardReturnChartsSection: React.FC<ForwardReturnChartsSectionProp
             })}
           </svg>
         ) : (
-          <div className="h-[180px] flex items-center justify-center text-xs text-slate-500">
+          <div className="h-[180px] flex items-center justify-center text-xs text-neutral-400 dark:text-neutral-500">
             유효 표본이 없어 분포를 표시할 수 없습니다.
           </div>
         )}
@@ -490,24 +490,24 @@ export const ForwardReturnChartsSection: React.FC<ForwardReturnChartsSectionProp
   return (
     <section
       id="forward-returns"
-      className="mx-auto w-full max-w-[1440px] px-5 py-6 border-b border-slate-800/80 space-y-5"
+      className="mx-auto w-full max-w-[1440px] px-5 py-6 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 space-y-5 transition-colors"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h2 className="font-display text-base font-semibold text-slate-100">
+          <h2 className="font-display text-base font-bold text-neutral-950 dark:text-neutral-50">
             유사 구간 이후 수익률 분포 및 다중 검정(FDR) 통계 분석
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
             중복 제거된 독립 매치만 집계하며, 블록 부트스트랩 95% 신뢰구간·Newey-West HAC·Welch t·Mann-Whitney U·Benjamini-Hochberg 다중검정 보정을 적용합니다.
           </p>
         </div>
       </div>
 
       {/* Statistical Summary Table */}
-      <div className="overflow-x-auto rounded-lg border border-slate-800 bg-[#0C121E]">
+      <div className="overflow-x-auto rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/50">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
-            <tr className="border-b border-slate-800 text-[11px] font-medium text-slate-400 bg-[#090D16]/60">
+            <tr className="border-b border-neutral-200 dark:border-neutral-800 text-[11px] font-medium text-neutral-600 dark:text-neutral-400 bg-neutral-50 dark:bg-neutral-900">
               <th className="px-3 py-2.5 whitespace-nowrap">시계</th>
               <th className="px-3 py-2.5 whitespace-nowrap text-right">표본 (ESS)</th>
               <th className="px-3 py-2.5 whitespace-nowrap text-right">평균 수익률</th>
@@ -522,70 +522,70 @@ export const ForwardReturnChartsSection: React.FC<ForwardReturnChartsSectionProp
               <th className="px-3 py-2.5 whitespace-nowrap">통계적 판정</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/70 font-mono-tabular">
+          <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800 font-mono-tabular">
             {horizonStats.map((h) => {
               const excess = h.excessReturnPct;
               const verdictColor =
                 h.significance.verdict === 'significant_fdr'
-                  ? 'text-emerald-400 font-semibold'
+                  ? 'text-orange-600 dark:text-orange-500 font-semibold'
                   : h.significance.verdict === 'marginal_uncorrected'
-                    ? 'text-amber-300'
+                    ? 'text-neutral-900 dark:text-neutral-100 font-medium'
                     : h.significance.verdict === 'insufficient_sample'
-                      ? 'text-rose-300'
-                      : 'text-slate-400';
+                      ? 'text-rose-600 dark:text-rose-400'
+                      : 'text-neutral-500 dark:text-neutral-400';
 
               return (
-                <tr key={h.horizon} className="hover:bg-slate-800/30 transition-colors">
-                  <td className="px-3 py-2.5 font-sans font-semibold text-slate-200 whitespace-nowrap">
-                    {h.horizon} <span className="text-[11px] font-normal text-slate-500">({h.koreanLabel})</span>
+                <tr key={h.horizon} className="hover:bg-neutral-50 dark:hover:bg-neutral-900/70 transition-colors">
+                  <td className="px-3 py-2.5 font-sans font-semibold text-neutral-950 dark:text-neutral-50 whitespace-nowrap">
+                    {h.horizon} <span className="text-[11px] font-normal text-neutral-500 dark:text-neutral-400">({h.koreanLabel})</span>
                   </td>
-                  <td className="px-3 py-2.5 text-right text-slate-200 whitespace-nowrap">
+                  <td className="px-3 py-2.5 text-right text-neutral-800 dark:text-neutral-200 whitespace-nowrap">
                     {h.sampleCount}
-                    <span className="text-slate-500"> ({h.significance.effectiveSampleSize.toFixed(0)})</span>
+                    <span className="text-neutral-400 dark:text-neutral-500"> ({h.significance.effectiveSampleSize.toFixed(0)})</span>
                   </td>
                   <td
                     className={`px-3 py-2.5 text-right font-semibold whitespace-nowrap ${
                       h.meanReturnPct === null
-                        ? 'text-slate-500'
+                        ? 'text-neutral-400 dark:text-neutral-500'
                         : h.meanReturnPct >= 0
-                          ? 'text-emerald-400'
-                          : 'text-rose-400'
+                          ? 'text-orange-600 dark:text-orange-500'
+                          : 'text-neutral-950 dark:text-neutral-100'
                     }`}
                   >
                     {fmtPct(h.meanReturnPct)}
                   </td>
-                  <td className="px-3 py-2.5 text-right text-slate-300 whitespace-nowrap">
+                  <td className="px-3 py-2.5 text-right text-neutral-700 dark:text-neutral-300 whitespace-nowrap">
                     {fmtPct(h.medianReturnPct)}
                   </td>
-                  <td className="px-3 py-2.5 text-right text-slate-200 whitespace-nowrap">
+                  <td className="px-3 py-2.5 text-right text-neutral-900 dark:text-neutral-100 whitespace-nowrap">
                     {fmtPct(h.winRatePct, 1, false)}
                   </td>
-                  <td className="px-3 py-2.5 text-right text-slate-300 whitespace-nowrap">
+                  <td className="px-3 py-2.5 text-right text-neutral-600 dark:text-neutral-400 whitespace-nowrap">
                     {h.ci95LowPct !== null && h.ci95HighPct !== null
                       ? `[${fmtPct(h.ci95LowPct, 2)}, ${fmtPct(h.ci95HighPct, 2)}]`
                       : 'N/A'}
                   </td>
-                  <td className="px-3 py-2.5 text-right text-slate-400 whitespace-nowrap">
+                  <td className="px-3 py-2.5 text-right text-neutral-500 dark:text-neutral-400 whitespace-nowrap">
                     {fmtPct(h.baselineMeanPct)}
                   </td>
                   <td
                     className={`px-3 py-2.5 text-right font-medium whitespace-nowrap ${
                       excess === null
-                        ? 'text-slate-500'
+                        ? 'text-neutral-400 dark:text-neutral-500'
                         : excess >= 0
-                          ? 'text-sky-300'
-                          : 'text-amber-300'
+                          ? 'text-orange-600 dark:text-orange-500'
+                          : 'text-neutral-700 dark:text-neutral-300'
                     }`}
                   >
                     {fmtPct(excess)}
                   </td>
-                  <td className="px-3 py-2.5 text-right text-slate-300 whitespace-nowrap">
+                  <td className="px-3 py-2.5 text-right text-neutral-700 dark:text-neutral-300 whitespace-nowrap">
                     {fmtPVal(h.significance.hacPValue)}
                   </td>
-                  <td className="px-3 py-2.5 text-right text-slate-300 whitespace-nowrap">
+                  <td className="px-3 py-2.5 text-right text-neutral-700 dark:text-neutral-300 whitespace-nowrap">
                     {fmtPVal(h.significance.mannWhitneyPValue)}
                   </td>
-                  <td className="px-3 py-2.5 text-right text-slate-200 font-semibold whitespace-nowrap">
+                  <td className="px-3 py-2.5 text-right text-neutral-950 dark:text-neutral-50 font-semibold whitespace-nowrap">
                     {fmtPVal(h.significance.fdrAdjustedPValue)}
                   </td>
                   <td className={`px-3 py-2.5 font-sans whitespace-nowrap ${verdictColor}`}>

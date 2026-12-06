@@ -1,16 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import {
   BarChart3,
+  Building2,
   ChartCandlestick,
   ChevronDown,
-  Compass,
   FlaskConical,
   GitCompareArrows,
   Home,
+  Layers,
   Menu,
   Network,
   PanelLeftClose,
   PanelLeftOpen,
+  Radar,
+  Sparkles,
   TrendingUp,
   X,
 } from 'lucide-react';
@@ -33,12 +36,15 @@ interface SidebarNavigationProps {
 const NAV_ICONS: Record<NavIconKey, React.ComponentType<{ className?: string }>> = {
   home: Home,
   market_analysis: BarChart3,
-  strategy: Compass,
+  quant_research: Radar,
+  other: Layers,
   market_overview: Network,
   derivatives: ChartCandlestick,
+  dat: Building2,
   long_term: TrendingUp,
   signal_analysis: GitCompareArrows,
   real_test: FlaskConical,
+  visualization_test: Sparkles,
 };
 
 export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
@@ -51,12 +57,13 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
   const [expandedGroups, setExpandedGroups] = useState<Record<NavGroupId, boolean>>(() => {
     const activeParent = findParentGroupId(activePage);
     return {
-      market_analysis: activeParent === 'market_analysis',
-      strategy: activeParent === 'strategy',
+      market_analysis: activeParent === 'market_analysis' || activeParent === null,
+      quant_research: activeParent === 'quant_research',
+      other: activeParent === 'other',
     };
   });
 
-  // Automatically keep the parent group of the active page expanded
+  // Keep the active parent group automatically expanded
   useEffect(() => {
     const activeParent = findParentGroupId(activePage);
     if (!activeParent) return;
@@ -105,16 +112,18 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
               }}
               aria-current={isActive ? 'page' : undefined}
               className={`group flex items-center gap-3 rounded-md px-3 ${
-                isMobile ? 'py-2.5 text-sm' : 'py-2.5 text-[13px]'
-              } font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 ${
+                isMobile ? 'py-2.5 text-sm' : 'py-2 text-[13px]'
+              } font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40 ${
                 isActive
-                  ? 'bg-slate-800/80 text-slate-50 border border-slate-700/70'
-                  : 'border border-transparent text-slate-400 hover:bg-slate-800/45 hover:text-slate-100'
+                  ? 'bg-orange-50 text-neutral-950 border border-orange-200 dark:bg-orange-950/40 dark:text-neutral-50 dark:border-orange-800/70'
+                  : 'border border-transparent text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-100'
               }`}
             >
               <Icon
-                className={`h-[17px] w-[17px] shrink-0 transition-colors duration-150 ${
-                  isActive ? 'text-sky-400' : 'text-slate-400 group-hover:text-slate-200'
+                className={`h-4 w-4 shrink-0 transition-colors duration-150 ${
+                  isActive
+                    ? 'text-orange-600 dark:text-orange-500'
+                    : 'text-neutral-400 group-hover:text-neutral-700 dark:text-neutral-500 dark:group-hover:text-neutral-200'
                 }`}
               />
               <span className="whitespace-nowrap shrink-0 truncate">{item.label}</span>
@@ -136,25 +145,25 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
               aria-controls={submenuId}
               className={`group flex w-full items-center justify-between rounded-md px-3 ${
                 isMobile ? 'py-2.5 text-sm' : 'py-2 text-[13px]'
-              } font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 cursor-pointer ${
+              } font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40 cursor-pointer ${
                 hasActiveChild
-                  ? 'text-slate-100 bg-slate-800/35'
-                  : 'text-slate-400 hover:bg-slate-800/45 hover:text-slate-100'
+                  ? 'text-neutral-950 bg-neutral-100/80 dark:text-neutral-50 dark:bg-neutral-900/90'
+                  : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-100'
               }`}
             >
-              <span className="flex items-center gap-3 min-w-0">
+              <span className="flex items-center gap-2.5 min-w-0">
                 <GroupIcon
-                  className={`h-[17px] w-[17px] shrink-0 transition-colors duration-150 ${
+                  className={`h-4 w-4 shrink-0 transition-colors duration-150 ${
                     hasActiveChild
-                      ? 'text-sky-400'
-                      : 'text-slate-400 group-hover:text-slate-200'
+                      ? 'text-orange-600 dark:text-orange-500'
+                      : 'text-neutral-400 group-hover:text-neutral-700 dark:text-neutral-500 dark:group-hover:text-neutral-200'
                   }`}
                 />
                 <span className="whitespace-nowrap shrink-0 truncate">{node.label}</span>
               </span>
               <ChevronDown
-                className={`h-4 w-4 shrink-0 text-slate-500 transition-transform duration-200 ${
-                  isGroupExpanded ? 'rotate-180 text-slate-300' : ''
+                className={`h-4 w-4 shrink-0 text-neutral-400 dark:text-neutral-500 transition-transform duration-200 ${
+                  isGroupExpanded ? 'rotate-180 text-neutral-700 dark:text-neutral-200' : ''
                 }`}
               />
             </button>
@@ -162,7 +171,7 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
             {isGroupExpanded && (
               <div
                 id={submenuId}
-                className="mt-1 ml-3.5 pl-2.5 border-l border-slate-800/90 space-y-0.5"
+                className="mt-1 ml-3.5 pl-2.5 border-l border-neutral-200 dark:border-neutral-800 space-y-0.5"
               >
                 {node.children.map((childId) => {
                   const child = getNavConfig(childId);
@@ -180,18 +189,18 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
                       }}
                       aria-current={isChildActive ? 'page' : undefined}
                       className={`group flex items-center gap-2.5 rounded-md px-2.5 ${
-                        isMobile ? 'py-2 text-[13px]' : 'py-2 text-[12.5px]'
-                      } font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 ${
+                        isMobile ? 'py-2 text-[13px]' : 'py-1.5 text-[12.5px]'
+                      } font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40 ${
                         isChildActive
-                          ? 'bg-slate-800/80 text-slate-50 border border-slate-700/70'
-                          : 'border border-transparent text-slate-400 hover:bg-slate-800/45 hover:text-slate-100'
+                          ? 'bg-orange-50 text-neutral-950 border border-orange-200 font-semibold dark:bg-orange-950/40 dark:text-neutral-50 dark:border-orange-800/70'
+                          : 'border border-transparent text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-100'
                       }`}
                     >
                       <ChildIcon
-                        className={`h-4 w-4 shrink-0 transition-colors duration-150 ${
+                        className={`h-3.5 w-3.5 shrink-0 transition-colors duration-150 ${
                           isChildActive
-                            ? 'text-sky-400'
-                            : 'text-slate-400 group-hover:text-slate-200'
+                            ? 'text-orange-600 dark:text-orange-500'
+                            : 'text-neutral-400 group-hover:text-neutral-700 dark:text-neutral-500 dark:group-hover:text-neutral-200'
                         }`}
                       />
                       <span className="whitespace-nowrap shrink-0 truncate">{child.label}</span>
@@ -224,15 +233,17 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
               }}
               aria-current={isActive ? 'page' : undefined}
               title={item.label}
-              className={`group flex items-center justify-center rounded-md px-0 py-2.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 ${
+              className={`group flex items-center justify-center rounded-md px-0 py-2.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40 ${
                 isActive
-                  ? 'bg-slate-800/80 text-slate-50 border border-slate-700/70'
-                  : 'border border-transparent text-slate-400 hover:bg-slate-800/45 hover:text-slate-100'
+                  ? 'bg-orange-50 text-neutral-950 border border-orange-200 dark:bg-orange-950/40 dark:text-neutral-50 dark:border-orange-800/70'
+                  : 'border border-transparent text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-100'
               }`}
             >
               <Icon
                 className={`h-[17px] w-[17px] shrink-0 transition-colors duration-150 ${
-                  isActive ? 'text-sky-400' : 'text-slate-400 group-hover:text-slate-200'
+                  isActive
+                    ? 'text-orange-600 dark:text-orange-500'
+                    : 'text-neutral-400 group-hover:text-neutral-700 dark:text-neutral-500 dark:group-hover:text-neutral-200'
                 }`}
               />
             </a>
@@ -241,7 +252,9 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
 
         return (
           <div key={node.id} className="space-y-1 pt-1">
-            {nodeIdx > 0 && <div className="mx-2 my-1 h-px bg-slate-800/80" aria-hidden="true" />}
+            {nodeIdx > 0 && (
+              <div className="mx-2 my-1 h-px bg-neutral-200 dark:bg-neutral-800" aria-hidden="true" />
+            )}
             {node.children.map((childId) => {
               const child = getNavConfig(childId);
               const ChildIcon = NAV_ICONS[child.iconKey];
@@ -257,15 +270,17 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
                   }}
                   aria-current={isChildActive ? 'page' : undefined}
                   title={`${node.label} · ${child.label}`}
-                  className={`group flex items-center justify-center rounded-md px-0 py-2.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 ${
+                  className={`group flex items-center justify-center rounded-md px-0 py-2.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40 ${
                     isChildActive
-                      ? 'bg-slate-800/80 text-slate-50 border border-slate-700/70'
-                      : 'border border-transparent text-slate-400 hover:bg-slate-800/45 hover:text-slate-100'
+                      ? 'bg-orange-50 text-neutral-950 border border-orange-200 dark:bg-orange-950/40 dark:text-neutral-50 dark:border-orange-800/70'
+                      : 'border border-transparent text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-100'
                   }`}
                 >
                   <ChildIcon
                     className={`h-[17px] w-[17px] shrink-0 transition-colors duration-150 ${
-                      isChildActive ? 'text-sky-400' : 'text-slate-400 group-hover:text-slate-200'
+                      isChildActive
+                        ? 'text-orange-600 dark:text-orange-500'
+                        : 'text-neutral-400 group-hover:text-neutral-700 dark:text-neutral-500 dark:group-hover:text-neutral-200'
                     }`}
                   />
                 </a>
@@ -282,13 +297,13 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
       {/* Desktop Slim Left Sidebar */}
       <aside
         aria-label="주 메뉴"
-        className={`hidden lg:flex flex-col shrink-0 sticky top-0 h-screen border-r border-slate-800/80 bg-[#0A0F1A] select-none transition-[width] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none z-30 ${
+        className={`hidden lg:flex flex-col shrink-0 sticky top-0 h-screen border-r border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 select-none transition-[width] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none z-30 ${
           collapsed ? 'w-[64px]' : 'w-[216px]'
         }`}
       >
         {/* Minimal Brand Header + Collapse Toggle */}
         <div
-          className={`flex items-center h-14 border-b border-slate-800/80 ${
+          className={`flex items-center h-14 border-b border-neutral-200 dark:border-neutral-800 ${
             collapsed ? 'justify-center px-2' : 'justify-between px-4'
           }`}
         >
@@ -296,15 +311,15 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
             <button
               type="button"
               onClick={() => handleNavigate('home')}
-              className="flex items-center gap-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 rounded cursor-pointer whitespace-nowrap shrink-0"
+              className="flex items-center gap-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40 rounded cursor-pointer whitespace-nowrap shrink-0"
             >
               <span
                 aria-hidden="true"
-                className="flex h-6 w-6 items-center justify-center rounded border border-slate-700/80 bg-slate-900 text-[11px] font-semibold font-mono-tabular text-sky-400"
+                className="flex h-6 w-6 items-center justify-center rounded border border-neutral-900 dark:border-neutral-700 bg-neutral-950 dark:bg-neutral-900 text-[11px] font-bold font-mono-tabular text-orange-500"
               >
                 B
               </span>
-              <span className="font-display text-sm font-semibold tracking-tight text-slate-100 whitespace-nowrap shrink-0">
+              <span className="font-display text-sm font-bold tracking-tight text-neutral-950 dark:text-neutral-50 whitespace-nowrap shrink-0">
                 BTC Desk
               </span>
             </button>
@@ -315,7 +330,7 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
             onClick={onToggleCollapse}
             aria-label={collapsed ? '사이드바 펼치기' : '사이드바 접기'}
             title={collapsed ? '사이드바 펼치기' : '사이드바 접기'}
-            className="flex h-8 w-8 items-center justify-center rounded-md text-slate-400 hover:bg-slate-800/60 hover:text-slate-100 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 cursor-pointer shrink-0"
+            className="flex h-8 w-8 items-center justify-center rounded-md text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-100 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40 cursor-pointer shrink-0"
           >
             {collapsed ? (
               <PanelLeftOpen className="h-4 w-4" />
@@ -332,19 +347,19 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
       </aside>
 
       {/* Mobile Compact Header + Collapsible Drawer */}
-      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between h-12 px-4 border-b border-slate-800/80 bg-[#0A0F1A]/95 backdrop-blur-sm">
+      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between h-12 px-4 border-b border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-neutral-950/95 backdrop-blur-sm">
         <button
           type="button"
           onClick={() => handleNavigate('home')}
-          className="flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 rounded cursor-pointer whitespace-nowrap shrink-0"
+          className="flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40 rounded cursor-pointer whitespace-nowrap shrink-0"
         >
           <span
             aria-hidden="true"
-            className="flex h-6 w-6 items-center justify-center rounded border border-slate-700/80 bg-slate-900 text-[11px] font-semibold font-mono-tabular text-sky-400"
+            className="flex h-6 w-6 items-center justify-center rounded border border-neutral-900 dark:border-neutral-700 bg-neutral-950 dark:bg-neutral-900 text-[11px] font-bold font-mono-tabular text-orange-500"
           >
             B
           </span>
-          <span className="font-display text-sm font-semibold tracking-tight text-slate-100 whitespace-nowrap shrink-0">
+          <span className="font-display text-sm font-bold tracking-tight text-neutral-950 dark:text-neutral-50 whitespace-nowrap shrink-0">
             BTC Desk
           </span>
         </button>
@@ -354,7 +369,7 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-expanded={mobileOpen}
           aria-label={mobileOpen ? '메뉴 닫기' : '메뉴 열기'}
-          className="flex h-9 w-9 items-center justify-center rounded-md text-slate-300 hover:bg-slate-800/70 hover:text-slate-50 transition-colors duration-150 cursor-pointer"
+          className="flex h-9 w-9 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-900 dark:hover:text-neutral-100 transition-colors duration-150 cursor-pointer"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
@@ -366,21 +381,21 @@ export const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
           <div
             aria-hidden="true"
             onClick={() => setMobileOpen(false)}
-            className="fixed inset-0 bg-black/60 backdrop-blur-[1px] transition-opacity duration-200"
+            className="fixed inset-0 bg-neutral-950/35 dark:bg-black/65 backdrop-blur-[1px] transition-opacity duration-200"
           />
           <aside
             aria-label="모바일 내비게이션"
-            className="relative z-50 w-64 max-w-[80vw] h-full bg-[#0A0F1A] border-r border-slate-800/90 flex flex-col page-enter"
+            className="relative z-50 w-64 max-w-[80vw] h-full bg-white dark:bg-neutral-950 border-r border-neutral-200 dark:border-neutral-800 flex flex-col page-enter"
           >
-            <div className="flex items-center justify-between h-12 px-4 border-b border-slate-800/80">
-              <span className="font-display text-sm font-semibold tracking-tight text-slate-100 whitespace-nowrap shrink-0">
+            <div className="flex items-center justify-between h-12 px-4 border-b border-neutral-200 dark:border-neutral-800">
+              <span className="font-display text-sm font-bold tracking-tight text-neutral-950 dark:text-neutral-50 whitespace-nowrap shrink-0">
                 BTC Desk
               </span>
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="메뉴 닫기"
-                className="flex h-8 w-8 items-center justify-center rounded-md text-slate-400 hover:bg-slate-800/60 hover:text-slate-100 cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-md text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-100 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import type { M2DetailPayload, MacroMindMapLeaf } from '../../../types/marketNetwork';
+import { useTheme } from '../../../context/ThemeContext';
 import {
   HOME_FUI_COLORS,
   getPolarityColor,
@@ -59,11 +60,13 @@ export const M2DetailView: React.FC<M2DetailViewProps> = ({
   animateReveal = true,
   isPending = false,
 }) => {
+  const { isDark } = useTheme();
   const [hoveredGroupId, setHoveredGroupId] = useState<string | null>(null);
   const [hoveredLeaf, setHoveredLeaf] = useState<MacroMindMapLeaf | null>(null);
 
   const centerPolarity = getValuePolarity(data.center.yoyPct);
-  const centerColor = getPolarityColor(centerPolarity);
+  const centerColor = getPolarityColor(centerPolarity, isDark);
+  const mutedInk = isDark ? 'rgba(250,250,250,0.45)' : 'rgba(10,10,10,0.45)';
 
   return (
     <div className="w-full space-y-4">
@@ -199,7 +202,7 @@ export const M2DetailView: React.FC<M2DetailViewProps> = ({
                   const lp = leafCoords[lIdx];
                   const leafPolarity =
                     leaf.status === 'unlinked' ? 'neutral' : getValuePolarity(leaf.directionValue);
-                  const leafColor = getPolarityColor(leafPolarity);
+                  const leafColor = getPolarityColor(leafPolarity, isDark);
                   const isLeafActive = hoveredLeaf?.id === leaf.id;
                   const leafDelay = 450 + gIdx * 55 + lIdx * 40;
 
@@ -235,10 +238,11 @@ export const M2DetailView: React.FC<M2DetailViewProps> = ({
                           width={136}
                           height={52}
                           rx={8}
-                          fill={isLeafActive ? '#0E1729' : '#080E1A'}
+                          fill={isLeafActive ? HOME_FUI_COLORS.bgSelected : HOME_FUI_COLORS.bgSurface}
                           stroke={rgbaFromPolarity(
                             leafPolarity,
                             leaf.status === 'unlinked' ? 0.2 : isLeafActive ? 0.9 : 0.44,
+                            isDark,
                           )}
                           strokeWidth={isLeafActive ? 1.5 : 1}
                           strokeDasharray={leaf.status === 'unlinked' ? '3 3' : undefined}
@@ -259,7 +263,7 @@ export const M2DetailView: React.FC<M2DetailViewProps> = ({
                           y={lp.y + 8}
                           textAnchor="middle"
                           fill={
-                            leaf.status === 'unlinked' ? 'rgba(242,245,247,0.45)' : leafColor
+                            leaf.status === 'unlinked' ? mutedInk : leafColor
                           }
                           fontSize={12}
                           fontWeight={700}
@@ -294,7 +298,7 @@ export const M2DetailView: React.FC<M2DetailViewProps> = ({
                     width={84}
                     height={28}
                     rx={14}
-                    fill="#091120"
+                    fill={HOME_FUI_COLORS.bgSurface}
                     stroke={HOME_FUI_COLORS.white}
                     strokeOpacity={isGroupHovered ? 0.72 : 0.34}
                     strokeWidth={1.1}
@@ -323,8 +327,8 @@ export const M2DetailView: React.FC<M2DetailViewProps> = ({
               cx={CX}
               cy={CY}
               r={64}
-              fill="#091120"
-              stroke={rgbaFromPolarity(centerPolarity, 0.75)}
+              fill={HOME_FUI_COLORS.bgSurface}
+              stroke={rgbaFromPolarity(centerPolarity, 0.75, isDark)}
               strokeWidth={1.7}
             />
             <text
@@ -384,7 +388,7 @@ export const M2DetailView: React.FC<M2DetailViewProps> = ({
 
       {/* Concise Bottom Status Strip */}
       <div
-        className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-[#F2F5F7]/12 text-[11px] text-[#F2F5F7]/65 ${
+        className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-neutral-200 dark:border-neutral-800 text-[11px] text-neutral-600 dark:text-neutral-400 ${
           animateReveal ? 'detail-reveal-fade' : ''
         }`}
         style={revealStyle(animateReveal, 680, 320)}
@@ -392,14 +396,14 @@ export const M2DetailView: React.FC<M2DetailViewProps> = ({
         <div>
           {hoveredLeaf && !isPending ? (
             <span>
-              <strong className="text-[#F2F5F7]">{hoveredLeaf.labelKo}</strong> ({hoveredLeaf.seriesCode}) ·{' '}
+              <strong className="text-neutral-950 dark:text-neutral-50">{hoveredLeaf.labelKo}</strong> ({hoveredLeaf.seriesCode}) ·{' '}
               {hoveredLeaf.sourceLabel} · 기준일 {hoveredLeaf.observationDate ?? '미연결'}
             </span>
           ) : (
             <span>{data.methodologyNote}</span>
           )}
         </div>
-        <span className="font-mono-tabular text-[#F2F5F7]/50 shrink-0">
+        <span className="font-mono-tabular text-neutral-500 dark:text-neutral-400 shrink-0">
           기준 M2 {data.center.latestDate ?? (isPending ? '—' : 'N/A')}
         </span>
       </div>

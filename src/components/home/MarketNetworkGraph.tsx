@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useTheme } from '../../context/ThemeContext';
 import {
   HOME_FUI_COLORS,
   getPolarityColor,
@@ -186,11 +187,12 @@ function formatAssetPrice(
 function formatChange24h(
   val: number | null,
   status?: NetworkAssetNodeData['status'],
+  isDark = false,
 ): { text: string; color: string } {
   if (val === null || !Number.isFinite(val)) {
     return {
       text: status === 'syncing' ? '—' : 'N/A',
-      color: 'rgba(242, 245, 247, 0.45)',
+      color: isDark ? 'rgba(250, 250, 250, 0.45)' : 'rgba(10, 10, 10, 0.45)',
     };
   }
   const sign = val > 0 ? '+' : '';
@@ -198,7 +200,11 @@ function formatChange24h(
   return {
     text: `${sign}${val.toFixed(2)}%`,
     color:
-      polarity === 'neutral' ? 'rgba(242, 245, 247, 0.72)' : getPolarityColor(polarity),
+      polarity === 'neutral'
+        ? isDark
+          ? 'rgba(250, 250, 250, 0.72)'
+          : 'rgba(10, 10, 10, 0.72)'
+        : getPolarityColor(polarity, isDark),
   };
 }
 
@@ -259,6 +265,7 @@ export const MarketNetworkGraph: React.FC<MarketNetworkGraphProps> = ({
   revealMode = 'none',
   revealRunId = 0,
 }) => {
+  const { isDark } = useTheme();
   const [hoveredNodeId, setHoveredNodeId] = useState<NetworkNodeId | null>(null);
   const [settledRunId, setSettledRunId] = useState<number>(0);
   const circleRefs = useRef<Partial<Record<NetworkNodeId, SVGCircleElement | null>>>({});
@@ -303,15 +310,15 @@ export const MarketNetworkGraph: React.FC<MarketNetworkGraphProps> = ({
 
     if (nodeId === 'M2') {
       const polarity = getValuePolarity(model.m2Node.changeValue);
-      const polarityColor = getPolarityColor(polarity);
+      const polarityColor = getPolarityColor(polarity, isDark);
       return {
         rect,
         label: model.m2Node.label,
         primaryText: model.m2Node.primaryValueText,
         secondaryText: model.m2Node.secondaryValueText,
         secondaryColor: polarityColor,
-        strokeColor: rgbaFromPolarity(polarity, 0.72),
-        fillColor: '#0E1729',
+        strokeColor: rgbaFromPolarity(polarity, 0.72, isDark),
+        fillColor: isDark ? '#121212' : '#FFFFFF',
         polarityColor,
       };
     }
@@ -323,16 +330,16 @@ export const MarketNetworkGraph: React.FC<MarketNetworkGraphProps> = ({
     if (!assetNode) return null;
 
     const polarity = getValuePolarity(assetNode.change24hPct);
-    const polarityColor = getPolarityColor(polarity);
-    const change = formatChange24h(assetNode.change24hPct, assetNode.status);
+    const polarityColor = getPolarityColor(polarity, isDark);
+    const change = formatChange24h(assetNode.change24hPct, assetNode.status, isDark);
     return {
       rect,
       label: assetNode.id,
       primaryText: formatAssetPrice(assetNode.latestPrice, assetNode.status),
       secondaryText: change.text,
       secondaryColor: change.color,
-      strokeColor: rgbaFromPolarity(polarity, 0.72),
-      fillColor: '#0E1729',
+      strokeColor: rgbaFromPolarity(polarity, 0.72, isDark),
+      fillColor: isDark ? '#121212' : '#FFFFFF',
       polarityColor,
     };
   };
@@ -357,7 +364,7 @@ export const MarketNetworkGraph: React.FC<MarketNetworkGraphProps> = ({
   ) => {
     const isPendingData = node.status === 'syncing' && node.latestPrice === null;
     const priceText = formatAssetPrice(node.latestPrice, node.status);
-    const change = formatChange24h(node.change24hPct, node.status);
+    const change = formatChange24h(node.change24hPct, node.status, isDark);
     const polarity = getValuePolarity(node.change24hPct);
     const isSelected = selectedNodeId === node.id;
     const isHovered = hoveredNodeId === node.id;
@@ -380,14 +387,12 @@ export const MarketNetworkGraph: React.FC<MarketNetworkGraphProps> = ({
               ? 0.56
               : 0.42;
 
-    const strokeColor = rgbaFromPolarity(polarity, strokeAlpha);
+    const strokeColor = rgbaFromPolarity(polarity, strokeAlpha, isDark);
     const fillColor = isSelected
-      ? '#0E1729'
+      ? HOME_FUI_COLORS.bgSelected
       : isHovered
-        ? '#0B1323'
-        : isCenter
-          ? '#091120'
-          : HOME_FUI_COLORS.bgSurface;
+        ? HOME_FUI_COLORS.bgHover
+        : HOME_FUI_COLORS.bgSurface;
 
     const revealIdx = node.id === 'BTC' ? -1 : NODE_REVEAL_INDEX[node.id];
     const nodeDelay =
@@ -461,7 +466,7 @@ export const MarketNetworkGraph: React.FC<MarketNetworkGraphProps> = ({
             cy={pos.y}
             r={radius + 10}
             fill="none"
-            stroke={getPolarityColor(polarity)}
+            stroke={getPolarityColor(polarity, isDark)}
             strokeWidth={1.3}
             className="home-reveal-glow-pulse"
             style={fadeStyle(true, 0, 560)}
@@ -479,7 +484,7 @@ export const MarketNetworkGraph: React.FC<MarketNetworkGraphProps> = ({
               cy={pos.y}
               r={radius + 6}
               fill="none"
-              stroke={getPolarityColor(polarity)}
+              stroke={getPolarityColor(polarity, isDark)}
               strokeOpacity={isSelected ? 0.5 : 0.28}
               strokeWidth={1}
               strokeDasharray={isSelected ? undefined : '3 4'}
@@ -574,17 +579,19 @@ export const MarketNetworkGraph: React.FC<MarketNetworkGraphProps> = ({
             ? 0.22
             : 0.42;
 
-    const strokeColor = rgbaFromPolarity(polarity, strokeAlpha);
+    const strokeColor = rgbaFromPolarity(polarity, strokeAlpha, isDark);
     const fillColor = isSelected
-      ? '#0E1729'
+      ? HOME_FUI_COLORS.bgSelected
       : isHovered
-        ? '#0B1323'
+        ? HOME_FUI_COLORS.bgHover
         : HOME_FUI_COLORS.bgSurface;
 
     const primaryColor =
       model.m2Node.primaryValueText === 'N/A' || isPendingData
-        ? 'rgba(242, 245, 247, 0.45)'
-        : getPolarityColor(polarity);
+        ? isDark
+          ? 'rgba(250, 250, 250, 0.45)'
+          : 'rgba(10, 10, 10, 0.45)'
+        : getPolarityColor(polarity, isDark);
 
     const m2Idx = NODE_REVEAL_INDEX.M2;
     const nodeDelay = profile
@@ -626,7 +633,7 @@ export const MarketNetworkGraph: React.FC<MarketNetworkGraphProps> = ({
             cy={M2_POS.y}
             r={MACRO_RADIUS + 10}
             fill="none"
-            stroke={getPolarityColor(polarity)}
+            stroke={getPolarityColor(polarity, isDark)}
             strokeWidth={1.3}
             className="home-reveal-glow-pulse"
             style={fadeStyle(true, 0, 560)}
@@ -643,7 +650,7 @@ export const MarketNetworkGraph: React.FC<MarketNetworkGraphProps> = ({
               cy={M2_POS.y}
               r={MACRO_RADIUS + 6}
               fill="none"
-              stroke={getPolarityColor(polarity)}
+              stroke={getPolarityColor(polarity, isDark)}
               strokeOpacity={isSelected ? 0.5 : 0.28}
               strokeWidth={1}
               strokeDasharray={isSelected ? undefined : '3 4'}
@@ -712,7 +719,7 @@ export const MarketNetworkGraph: React.FC<MarketNetworkGraphProps> = ({
             x={M2_POS.x}
             y={M2_POS.y + 29}
             textAnchor="middle"
-            fill="rgba(242, 245, 247, 0.58)"
+            fill={isDark ? 'rgba(250, 250, 250, 0.58)' : 'rgba(10, 10, 10, 0.58)'}
             fontSize={9.5}
             fontWeight={500}
             style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums' }}
@@ -737,12 +744,16 @@ export const MarketNetworkGraph: React.FC<MarketNetworkGraphProps> = ({
     ariaLabel?: string,
   ) => {
     const polarity = getValuePolarity(r);
-    const strokeColor = r === null ? HOME_FUI_COLORS.white : getPolarityColor(polarity);
+    const strokeColor = r === null ? HOME_FUI_COLORS.white : getPolarityColor(polarity, isDark);
     const labelColor =
       r === null
-        ? 'rgba(242, 245, 247, 0.42)'
+        ? isDark
+          ? 'rgba(250, 250, 250, 0.42)'
+          : 'rgba(10, 10, 10, 0.42)'
         : polarity === 'neutral'
-          ? 'rgba(242, 245, 247, 0.8)'
+          ? isDark
+            ? 'rgba(250, 250, 250, 0.8)'
+            : 'rgba(10, 10, 10, 0.8)'
           : strokeColor;
 
     const edgeDelay = profile ? profile.edgeStartDelayMs + revealIdx * profile.edgeStaggerMs : 0;
@@ -790,7 +801,7 @@ export const MarketNetworkGraph: React.FC<MarketNetworkGraphProps> = ({
             height={22}
             rx={4}
             fill={HOME_FUI_COLORS.bgCanvas}
-            stroke={rgbaFromPolarity(polarity, r === null ? 0.14 : isSelectedEdge ? 0.55 : 0.2)}
+            stroke={rgbaFromPolarity(polarity, r === null ? 0.14 : isSelectedEdge ? 0.55 : 0.2, isDark)}
             strokeWidth={0.9}
             style={{ transition: 'stroke 280ms ease' }}
           />
@@ -873,7 +884,7 @@ export const MarketNetworkGraph: React.FC<MarketNetworkGraphProps> = ({
               dx="0"
               dy="0"
               stdDeviation="2"
-              floodColor={HOME_FUI_COLORS.cyan}
+              floodColor="#EA580C"
               floodOpacity="0.14"
             />
           </filter>
@@ -882,7 +893,7 @@ export const MarketNetworkGraph: React.FC<MarketNetworkGraphProps> = ({
               dx="0"
               dy="0"
               stdDeviation="2"
-              floodColor={HOME_FUI_COLORS.coral}
+              floodColor={getPolarityColor('negative', isDark)}
               floodOpacity="0.14"
             />
           </filter>
@@ -893,7 +904,7 @@ export const MarketNetworkGraph: React.FC<MarketNetworkGraphProps> = ({
               dx="0"
               dy="0"
               stdDeviation="3.5"
-              floodColor={HOME_FUI_COLORS.cyan}
+              floodColor="#EA580C"
               floodOpacity="0.3"
             />
           </filter>
@@ -902,7 +913,7 @@ export const MarketNetworkGraph: React.FC<MarketNetworkGraphProps> = ({
               dx="0"
               dy="0"
               stdDeviation="3.5"
-              floodColor={HOME_FUI_COLORS.coral}
+              floodColor={getPolarityColor('negative', isDark)}
               floodOpacity="0.3"
             />
           </filter>
@@ -911,7 +922,7 @@ export const MarketNetworkGraph: React.FC<MarketNetworkGraphProps> = ({
               dx="0"
               dy="0"
               stdDeviation="3"
-              floodColor={HOME_FUI_COLORS.white}
+              floodColor={getPolarityColor('neutral', isDark)}
               floodOpacity="0.22"
             />
           </filter>
@@ -922,7 +933,7 @@ export const MarketNetworkGraph: React.FC<MarketNetworkGraphProps> = ({
               dx="0"
               dy="0"
               stdDeviation="5"
-              floodColor={HOME_FUI_COLORS.cyan}
+              floodColor="#EA580C"
               floodOpacity="0.45"
             />
           </filter>
@@ -931,7 +942,7 @@ export const MarketNetworkGraph: React.FC<MarketNetworkGraphProps> = ({
               dx="0"
               dy="0"
               stdDeviation="5"
-              floodColor={HOME_FUI_COLORS.coral}
+              floodColor={getPolarityColor('negative', isDark)}
               floodOpacity="0.45"
             />
           </filter>
@@ -940,7 +951,7 @@ export const MarketNetworkGraph: React.FC<MarketNetworkGraphProps> = ({
               dx="0"
               dy="0"
               stdDeviation="4.5"
-              floodColor={HOME_FUI_COLORS.white}
+              floodColor={getPolarityColor('neutral', isDark)}
               floodOpacity="0.35"
             />
           </filter>
@@ -951,7 +962,7 @@ export const MarketNetworkGraph: React.FC<MarketNetworkGraphProps> = ({
               dx="0"
               dy="0"
               stdDeviation="2.2"
-              floodColor={HOME_FUI_COLORS.cyan}
+              floodColor="#EA580C"
               floodOpacity="0.36"
             />
           </filter>
@@ -960,7 +971,7 @@ export const MarketNetworkGraph: React.FC<MarketNetworkGraphProps> = ({
               dx="0"
               dy="0"
               stdDeviation="2.2"
-              floodColor={HOME_FUI_COLORS.coral}
+              floodColor={getPolarityColor('negative', isDark)}
               floodOpacity="0.36"
             />
           </filter>

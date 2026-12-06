@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="ko" class="dark">
+<html lang="ko">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>BTC Derivatives Unified Desk — 비트코인 통합 파생상품 분석 대시보드</title>
+    <title>BTC Desk — 비트코인 퀀트 · DAT 분석 터미널</title>
     <meta
       name="description"
-      content="비트코인 30일 과거 가격, 만기별 옵션 IV 기대 변동성, OI 기반 Max Pain, 가격별 청산 물량을 단일 가격 좌표계에 통합 시각화하는 퀀트 분석 대시보드"
+      content="글로벌 자산시장, 파생상품, DAT 기업 재무·가치평가, 장기 온체인 지표를 분석하는 미니멀 금융 터미널"
     />
-    <meta property="og:title" content="BTC Derivatives Unified Desk" />
+    <meta property="og:title" content="BTC Desk — 비트코인 퀀트 · DAT 분석 터미널" />
     <meta
       property="og:description"
-      content="비트코인 과거 가격과 옵션 IV, Max Pain, 청산 유동성을 하나의 연속된 차트에 통합한 파생상품 분석 플랫폼"
+      content="자산시장 개요, 파생상품 분석, DAT 분석, 장기투자지표, 시그널 유사도, 장기투자 전략 대시보드"
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -21,10 +21,21 @@
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('btc-desk-theme');
+          if (t !== 'light') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
   </head>
-  <body class="bg-[#090D16] text-slate-100 antialiased selection:bg-sky-500/30 selection:text-sky-100">
+  <body class="bg-white dark:bg-neutral-950 text-neutral-950 dark:text-neutral-50 antialiased selection:bg-orange-500/20 selection:text-neutral-950 dark:selection:text-neutral-50">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

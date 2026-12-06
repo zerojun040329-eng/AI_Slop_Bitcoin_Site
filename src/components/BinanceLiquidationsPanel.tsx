@@ -88,20 +88,20 @@ function getStatusMeta(
   switch (status) {
     case 'connected':
       return {
-        dotClass: 'bg-emerald-400',
-        textClass: 'text-emerald-300',
+        dotClass: 'bg-orange-600',
+        textClass: 'text-orange-600 dark:text-orange-500',
         label: '실시간 연결됨',
       };
     case 'connecting':
       return {
-        dotClass: 'bg-sky-400 animate-pulse',
-        textClass: 'text-sky-300',
+        dotClass: 'bg-neutral-900 dark:bg-neutral-100 animate-pulse',
+        textClass: 'text-neutral-700 dark:text-neutral-300',
         label: '연결 중...',
       };
     case 'reconnecting':
       return {
-        dotClass: 'bg-amber-400 animate-pulse',
-        textClass: 'text-amber-300',
+        dotClass: 'bg-orange-500 animate-pulse',
+        textClass: 'text-orange-600 dark:text-orange-500',
         label:
           nextRetryInSec !== null
             ? `재연결 대기 (${nextRetryInSec}초 · ${reconnectAttempt}차)`
@@ -109,8 +109,8 @@ function getStatusMeta(
       };
     case 'disconnected':
       return {
-        dotClass: 'bg-rose-400',
-        textClass: 'text-rose-300',
+        dotClass: 'bg-neutral-400 dark:bg-neutral-500',
+        textClass: 'text-neutral-500 dark:text-neutral-400',
         label: '연결 종료',
       };
   }
@@ -349,24 +349,24 @@ export const BinanceLiquidationsPanel: React.FC<BinanceLiquidationsPanelProps> =
   return (
     <section id="liquidations" className="space-y-4">
       {/* Header & Controls */}
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800/80 pb-3">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800 pb-3">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h2 className="font-display text-lg font-semibold text-slate-100">
+            <h2 className="font-display text-lg font-semibold text-neutral-950 dark:text-neutral-50">
               BTCUSDT 실시간 강제청산 이벤트
             </h2>
-            <span className="inline-flex items-center gap-1.5 rounded border border-slate-800 bg-slate-900/90 px-2 py-0.5 text-[11px] font-medium">
+            <span className="inline-flex items-center gap-1.5 rounded border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 px-2 py-0.5 text-[11px] font-medium">
               <span className={`h-1.5 w-1.5 rounded-full ${statusMeta.dotClass}`} />
               <span className={statusMeta.textClass}>{statusMeta.label}</span>
             </span>
           </div>
-          <p className="mt-1 text-xs text-slate-400">
-            Binance Futures Market WebSocket (<span className="font-mono-tabular text-slate-300">!forceOrder@arr</span>) 실체결 이벤트 ·{' '}
+          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+            Binance Futures WebSocket (<span className="font-mono-tabular text-neutral-700 dark:text-neutral-300">!forceOrder@arr</span>) ·{' '}
             {connectedSinceMs
               ? `연결 시각 ${formatTimeAxisLabel(connectedSinceMs)} 이후 누적`
               : '연결 이후 수신 이벤트만 표시'}
             {lastError && (
-              <span className="ml-2 text-rose-400 font-mono-tabular">· {lastError}</span>
+              <span className="ml-2 text-orange-600 dark:text-orange-500 font-mono-tabular">· {lastError}</span>
             )}
           </p>
         </div>
@@ -377,7 +377,7 @@ export const BinanceLiquidationsPanel: React.FC<BinanceLiquidationsPanelProps> =
           <div
             role="group"
             aria-label="강제청산 시간 범위"
-            className="flex items-center gap-0.5 rounded-md border border-slate-800 bg-slate-900/90 p-0.5"
+            className="flex items-center gap-0.5 rounded border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 p-0.5"
           >
             {TIME_RANGES.map((range) => (
               <button
@@ -386,8 +386,8 @@ export const BinanceLiquidationsPanel: React.FC<BinanceLiquidationsPanelProps> =
                 onClick={() => setTimeRange(range)}
                 className={`px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   timeRange === range
-                    ? 'bg-slate-800 text-slate-100'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-neutral-950 dark:bg-neutral-100 text-white dark:text-neutral-950'
+                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-neutral-50'
                 }`}
               >
                 {LIQUIDATION_TIME_RANGE_LABELS[range]}
@@ -397,7 +397,7 @@ export const BinanceLiquidationsPanel: React.FC<BinanceLiquidationsPanelProps> =
 
           {/* Minimum Order Notional Filter */}
           <div className="flex flex-wrap items-center gap-1.5">
-            <div className="flex items-center gap-0.5 rounded-md border border-slate-800 bg-slate-900/90 p-0.5">
+            <div className="flex items-center gap-0.5 rounded border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 p-0.5">
               {MIN_NOTIONAL_PRESETS.map((preset) => (
                 <button
                   key={preset.value}
@@ -405,8 +405,8 @@ export const BinanceLiquidationsPanel: React.FC<BinanceLiquidationsPanelProps> =
                   onClick={() => handlePresetClick(preset.value)}
                   className={`px-2 py-1 text-[11px] font-mono-tabular rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     minNotionalUsd === preset.value
-                      ? 'bg-rose-500/20 text-rose-200 border border-rose-500/40'
-                      : 'text-slate-400 hover:text-slate-200'
+                      ? 'bg-orange-600 text-white font-semibold'
+                      : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-neutral-50'
                   }`}
                 >
                   {preset.label}
@@ -414,7 +414,7 @@ export const BinanceLiquidationsPanel: React.FC<BinanceLiquidationsPanelProps> =
               ))}
             </div>
 
-            <label className="inline-flex items-center gap-1.5 rounded-md border border-slate-800 bg-slate-900/90 px-2.5 py-1 text-xs text-slate-400">
+            <label className="inline-flex items-center gap-1.5 rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-2.5 py-1 text-xs text-neutral-500 dark:text-neutral-400">
               <span className="whitespace-nowrap">최소 규모</span>
               <input
                 type="number"
@@ -423,43 +423,43 @@ export const BinanceLiquidationsPanel: React.FC<BinanceLiquidationsPanelProps> =
                 value={customMinInput}
                 onChange={(e) => handleMinInputChange(e.target.value)}
                 aria-label="최소 강제청산 명목가치 (USD)"
-                className="w-24 bg-transparent text-right font-mono-tabular text-xs text-slate-100 focus:outline-none"
+                className="w-24 bg-transparent text-right font-mono-tabular text-xs text-neutral-950 dark:text-neutral-50 focus:outline-none"
               />
-              <span className="font-mono-tabular text-[11px] text-slate-500">USD</span>
+              <span className="font-mono-tabular text-[11px] text-neutral-400 dark:text-neutral-500">USD</span>
             </label>
           </div>
         </div>
       </div>
 
       {/* 4-column Summary Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 border border-slate-800/80 bg-[#0C121E] divide-y lg:divide-y-0 lg:divide-x divide-slate-800/80">
+      <div className="grid grid-cols-2 lg:grid-cols-4 border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 divide-y lg:divide-y-0 lg:divide-x divide-neutral-200 dark:divide-neutral-800">
         <div className="p-3.5">
-          <div className="text-[11px] text-slate-400">
+          <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
             표시 청산 이벤트 ({LIQUIDATION_TIME_RANGE_LABELS[timeRange]} · ≥{' '}
             {formatNotionalCompact(minNotionalUsd)})
           </div>
-          <div className="mt-1 font-mono-tabular text-base font-semibold text-slate-100">
+          <div className="mt-1 font-mono-tabular text-base font-semibold text-neutral-950 dark:text-neutral-50">
             {visibleEvents.length > 0 ? `${visibleEvents.length}건` : '0건'}
-            <span className="ml-2 text-xs font-normal text-slate-500">
+            <span className="ml-2 text-xs font-normal text-neutral-400 dark:text-neutral-500">
               (구간 전체 {eventsInWindowCount}건 · 원본 {rawEvents.length}건)
             </span>
           </div>
         </div>
 
         <div className="p-3.5">
-          <div className="text-[11px] text-slate-400">누적 청산 명목가치 (필터 적용)</div>
-          <div className="mt-1 font-mono-tabular text-base font-semibold text-rose-300">
+          <div className="text-[11px] text-neutral-500 dark:text-neutral-400">누적 청산 명목가치 (필터 적용)</div>
+          <div className="mt-1 font-mono-tabular text-base font-semibold text-orange-600 dark:text-orange-500">
             {visibleEvents.length > 0 ? formatUsd(summary.totalNotionalUsd, 0) : '—'}
           </div>
         </div>
 
         <div className="p-3.5">
-          <div className="text-[11px] text-slate-400">최대 단일 강제청산</div>
-          <div className="mt-1 font-mono-tabular text-base font-semibold text-rose-200">
+          <div className="text-[11px] text-neutral-500 dark:text-neutral-400">최대 단일 강제청산</div>
+          <div className="mt-1 font-mono-tabular text-base font-semibold text-neutral-950 dark:text-neutral-50">
             {summary.maxEvent ? (
               <>
                 {formatUsd(summary.maxEvent.notionalUsd, 0)}
-                <span className="ml-1.5 text-xs font-normal text-slate-400">
+                <span className="ml-1.5 text-xs font-normal text-neutral-500 dark:text-neutral-400">
                   ({summary.maxEvent.liquidationSide === 'long_liquidation' ? '롱 청산' : '숏 청산'})
                 </span>
               </>
@@ -470,15 +470,15 @@ export const BinanceLiquidationsPanel: React.FC<BinanceLiquidationsPanelProps> =
         </div>
 
         <div className="p-3.5">
-          <div className="text-[11px] text-slate-400">롱 / 숏 청산 분포 (필터 적용)</div>
-          <div className="mt-1 font-mono-tabular text-sm font-medium text-slate-200">
+          <div className="text-[11px] text-neutral-500 dark:text-neutral-400">롱 / 숏 청산 분포 (필터 적용)</div>
+          <div className="mt-1 font-mono-tabular text-sm font-medium text-neutral-800 dark:text-neutral-200">
             {visibleEvents.length > 0 ? (
               <span className="flex flex-wrap items-center gap-x-2">
-                <span className="text-rose-300">
+                <span className="text-orange-600 dark:text-orange-500">
                   롱 {summary.longCount}건 ({formatNotionalCompact(summary.longNotionalUsd)})
                 </span>
-                <span className="text-slate-600">/</span>
-                <span className="text-emerald-300">
+                <span className="text-neutral-300 dark:text-neutral-700">/</span>
+                <span className="text-neutral-700 dark:text-neutral-300">
                   숏 {summary.shortCount}건 ({formatNotionalCompact(summary.shortNotionalUsd)})
                 </span>
               </span>
@@ -492,7 +492,7 @@ export const BinanceLiquidationsPanel: React.FC<BinanceLiquidationsPanelProps> =
       {/* Main Time x Price Concentric Double-Circle Scatter Visualization */}
       <div
         ref={chartContainerRef}
-        className="relative w-full h-[380px] border border-slate-800/80 bg-[#090D16] select-none overflow-hidden"
+        className="relative w-full h-[380px] border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 select-none overflow-hidden"
       >
         <svg
           width={chartSize.width}
@@ -523,16 +523,15 @@ export const BinanceLiquidationsPanel: React.FC<BinanceLiquidationsPanelProps> =
                   y1={y}
                   x2={plotRight}
                   y2={y}
-                  stroke="#1E293B"
+                  stroke="var(--chart-grid)"
                   strokeWidth={1}
                   strokeDasharray="2 4"
-                  opacity={0.75}
                 />
                 <text
                   x={plotRight + 8}
                   y={y + 3.5}
                   textAnchor="start"
-                  fill="#94A3B8"
+                  fill="var(--chart-axis)"
                   fontSize={10.5}
                   fontFamily="var(--font-mono)"
                 >
@@ -552,16 +551,15 @@ export const BinanceLiquidationsPanel: React.FC<BinanceLiquidationsPanelProps> =
                   y1={plotTop}
                   x2={x}
                   y2={plotBottom}
-                  stroke="#1E293B"
+                  stroke="var(--chart-grid)"
                   strokeWidth={1}
                   strokeDasharray="2 4"
-                  opacity={0.65}
                 />
                 <text
                   x={x}
                   y={plotBottom + 18}
                   textAnchor={idx === 0 ? 'start' : idx === xTicks.length - 1 ? 'end' : 'middle'}
-                  fill="#94A3B8"
+                  fill="var(--chart-axis)"
                   fontSize={10.5}
                   fontFamily="var(--font-mono)"
                 >
@@ -578,7 +576,7 @@ export const BinanceLiquidationsPanel: React.FC<BinanceLiquidationsPanelProps> =
             width={plotW}
             height={plotH}
             fill="none"
-            stroke="#1E293B"
+            stroke="var(--chart-grid)"
             strokeWidth={1}
           />
 
@@ -590,28 +588,31 @@ export const BinanceLiquidationsPanel: React.FC<BinanceLiquidationsPanelProps> =
                 y1={spotY}
                 x2={plotRight}
                 y2={spotY}
-                stroke="#38BDF8"
+                stroke="var(--chart-ink)"
                 strokeWidth={1}
                 strokeDasharray="4 4"
-                opacity={0.5}
+                opacity={0.4}
               />
               <text
                 x={plotLeft + 8}
                 y={Math.max(plotTop + 12, spotY - 5)}
-                fill="#7DD3FC"
+                fill="var(--chart-ink)"
                 fontSize={10}
                 fontFamily="var(--font-mono)"
-                opacity={0.85}
+                opacity={0.8}
               >
                 현물 기준 {formatUsd(currentPrice, 0)}
               </text>
             </g>
           )}
 
-          {/* Concentric Red Double Circles (◎) */}
+          {/* Concentric Double Circles (◎) */}
           <g clipPath="url(#binance-liq-plot-clip)">
             {plottedCircles.map(({ event, cx, cy, outerR, innerR }) => {
               const isHovered = hoveredItem?.event.id === event.id;
+              const isLong = event.liquidationSide === 'long_liquidation';
+              const strokeColor = isLong ? '#EA580C' : 'var(--chart-ink)';
+              const innerFill = isLong ? '#F97316' : 'var(--chart-ink-soft)';
               return (
                 <g
                   key={event.id}
@@ -626,9 +627,9 @@ export const BinanceLiquidationsPanel: React.FC<BinanceLiquidationsPanelProps> =
                     cx={cx}
                     cy={cy}
                     r={outerR}
-                    fill="#EF4444"
-                    fillOpacity={isHovered ? 0.28 : 0.14}
-                    stroke={isHovered ? '#FECACA' : '#EF4444'}
+                    fill={strokeColor}
+                    fillOpacity={isHovered ? 0.24 : 0.12}
+                    stroke={strokeColor}
                     strokeWidth={isHovered ? 2.2 : 1.5}
                     strokeOpacity={isHovered ? 1 : 0.85}
                   />
@@ -637,9 +638,9 @@ export const BinanceLiquidationsPanel: React.FC<BinanceLiquidationsPanelProps> =
                     cx={cx}
                     cy={cy}
                     r={innerR}
-                    fill="#F87171"
+                    fill={innerFill}
                     fillOpacity={isHovered ? 0.55 : 0.36}
-                    stroke={isHovered ? '#FFFFFF' : '#FCA5A5'}
+                    stroke={isHovered ? 'var(--chart-ink)' : strokeColor}
                     strokeWidth={isHovered ? 1.5 : 1.15}
                     strokeOpacity={isHovered ? 1 : 0.9}
                   />
@@ -652,16 +653,16 @@ export const BinanceLiquidationsPanel: React.FC<BinanceLiquidationsPanelProps> =
         {/* Empty / Waiting State Overlay (never creates fake circles) */}
         {visibleEvents.length === 0 && (
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-            <div className="rounded-md border border-slate-800/90 bg-[#0C121E]/90 px-5 py-3.5 max-w-md space-y-1">
-              <div className="text-xs font-semibold text-slate-200">
+            <div className="rounded border border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-neutral-900/95 px-5 py-3.5 max-w-md space-y-1 shadow-sm">
+              <div className="text-xs font-semibold text-neutral-900 dark:text-neutral-100">
                 {rawEvents.length === 0
                   ? '실시간 BTCUSDT 강제청산 수신 대기 중'
                   : '현재 필터 조건에 해당하는 강제청산 이벤트가 없습니다'}
               </div>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
+              <p className="text-[11px] text-neutral-500 dark:text-neutral-400 leading-relaxed">
                 {rawEvents.length === 0
-                  ? 'WebSocket 연결 이후 실제 발생하는 강제청산 주문만 ◎ 원으로 표시됩니다. 임의 데이터는 생성하지 않습니다.'
-                  : `수신된 원본 ${rawEvents.length}건을 보관 중입니다. 시간 범위(${LIQUIDATION_TIME_RANGE_LABELS[timeRange]}) 또는 최소 규모(${formatUsd(minNotionalUsd, 0)})를 조정하면 즉시 다시 반영됩니다.`}
+                  ? 'WebSocket 연결 이후 실제 발생하는 강제청산 주문만 ◎ 원으로 표시됩니다.'
+                  : `수신된 원본 ${rawEvents.length}건을 보관 중입니다. 시간 범위(${LIQUIDATION_TIME_RANGE_LABELS[timeRange]}) 또는 최소 규모(${formatUsd(minNotionalUsd, 0)})를 조정하면 즉시 반영됩니다.`}
               </p>
             </div>
           </div>
@@ -670,7 +671,7 @@ export const BinanceLiquidationsPanel: React.FC<BinanceLiquidationsPanelProps> =
         {/* Hover Tooltip */}
         {hoveredItem && (
           <div
-            className="pointer-events-none absolute z-20 w-64 rounded-lg border border-slate-700/90 bg-[#0D1320]/95 p-3 text-xs text-slate-200 shadow-2xl backdrop-blur-sm"
+            className="pointer-events-none absolute z-20 w-64 rounded border border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-neutral-900/95 p-3 text-xs text-neutral-800 dark:text-neutral-200 shadow-lg backdrop-blur-sm"
             style={{
               left:
                 hoveredItem.cx + 276 > chartSize.width - margin.right
@@ -682,13 +683,13 @@ export const BinanceLiquidationsPanel: React.FC<BinanceLiquidationsPanelProps> =
                   : Math.max(12, hoveredItem.cy - 18),
             }}
           >
-            <div className="flex items-center justify-between border-b border-slate-800 pb-1.5 mb-2">
-              <span className="font-semibold text-slate-100">BTCUSDT 강제청산</span>
+            <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-1.5 mb-2">
+              <span className="font-semibold text-neutral-950 dark:text-neutral-50">BTCUSDT 강제청산</span>
               <span
                 className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
                   hoveredItem.event.liquidationSide === 'long_liquidation'
-                    ? 'bg-rose-500/20 text-rose-300'
-                    : 'bg-emerald-500/20 text-emerald-300'
+                    ? 'bg-orange-50 dark:bg-orange-950/50 text-orange-700 dark:text-orange-400 border border-orange-200 dark:border-orange-800'
+                    : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700'
                 }`}
               >
                 {hoveredItem.event.liquidationSide === 'long_liquidation'
@@ -699,20 +700,20 @@ export const BinanceLiquidationsPanel: React.FC<BinanceLiquidationsPanelProps> =
 
             <div className="space-y-1 text-[11px]">
               <div className="flex items-center justify-between">
-                <span className="text-slate-400">청산 발생 시각</span>
-                <span className="font-mono-tabular text-slate-200">
+                <span className="text-neutral-500 dark:text-neutral-400">청산 발생 시각</span>
+                <span className="font-mono-tabular text-neutral-800 dark:text-neutral-200">
                   {formatEventTimestamp(hoveredItem.event.eventTimeMs)}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-400">청산 가격 (USD)</span>
-                <span className="font-mono-tabular text-slate-100 font-medium">
+                <span className="text-neutral-500 dark:text-neutral-400">청산 가격 (USD)</span>
+                <span className="font-mono-tabular text-neutral-950 dark:text-neutral-50 font-medium">
                   {formatUsd(hoveredItem.event.priceUsd, 2)}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-400">주문 수량 (BTC)</span>
-                <span className="font-mono-tabular text-slate-200">
+                <span className="text-neutral-500 dark:text-neutral-400">주문 수량 (BTC)</span>
+                <span className="font-mono-tabular text-neutral-800 dark:text-neutral-200">
                   {hoveredItem.event.quantityBtc.toLocaleString('en-US', {
                     minimumFractionDigits: 3,
                     maximumFractionDigits: 4,
@@ -720,9 +721,9 @@ export const BinanceLiquidationsPanel: React.FC<BinanceLiquidationsPanelProps> =
                   BTC
                 </span>
               </div>
-              <div className="flex items-center justify-between pt-1 border-t border-slate-800/70">
-                <span className="text-slate-300 font-medium">명목가치 (USD)</span>
-                <span className="font-mono-tabular font-semibold text-rose-300">
+              <div className="flex items-center justify-between pt-1 border-t border-neutral-100 dark:border-neutral-800">
+                <span className="text-neutral-700 dark:text-neutral-300 font-medium">명목가치 (USD)</span>
+                <span className="font-mono-tabular font-semibold text-orange-600 dark:text-orange-500">
                   {formatUsd(hoveredItem.event.notionalUsd, 0)}
                 </span>
               </div>
@@ -731,22 +732,28 @@ export const BinanceLiquidationsPanel: React.FC<BinanceLiquidationsPanelProps> =
         )}
 
         {/* Quiet Legend Strip */}
-        <div className="pointer-events-none absolute top-2.5 left-6 flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+        <div className="pointer-events-none absolute top-2.5 left-6 flex flex-wrap items-center gap-3 text-[11px] text-neutral-500 dark:text-neutral-400">
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-flex h-3 w-3 items-center justify-center rounded-full border border-red-500 bg-red-500/20">
-              <span className="h-1.5 w-1.5 rounded-full border border-red-300 bg-red-400/50" />
+            <span className="inline-flex h-3 w-3 items-center justify-center rounded-full border border-orange-600 bg-orange-500/20">
+              <span className="h-1.5 w-1.5 rounded-full border border-orange-500 bg-orange-500/50" />
             </span>
-            실제 강제청산 이벤트 (면적 ∝ 명목가치 USD)
+            롱 청산
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex h-3 w-3 items-center justify-center rounded-full border border-neutral-900 dark:border-neutral-200 bg-neutral-900/15 dark:bg-neutral-100/15">
+              <span className="h-1.5 w-1.5 rounded-full border border-neutral-700 dark:border-neutral-300 bg-neutral-700/40 dark:bg-neutral-300/40" />
+            </span>
+            숏 청산 (면적 ∝ 명목가치 USD)
           </span>
         </div>
       </div>
 
       {/* Filtered Event Log Table (Newest first, shown only when real events exist) */}
       {recentList.length > 0 && (
-        <div className="overflow-x-auto border border-slate-800/80 bg-[#0C121E] max-h-[220px] overflow-y-auto">
+        <div className="overflow-x-auto border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 max-h-[220px] overflow-y-auto">
           <table className="w-full text-left border-collapse">
-            <thead className="sticky top-0 bg-[#0C121E] z-10">
-              <tr className="border-b border-slate-800 text-[11px] font-medium text-slate-400">
+            <thead className="sticky top-0 bg-neutral-50 dark:bg-neutral-900 z-10">
+              <tr className="border-b border-neutral-200 dark:border-neutral-800 text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
                 <th className="py-2 px-3">발생 시각</th>
                 <th className="py-2 px-3">포지션 방향</th>
                 <th className="py-2 px-3 text-right">청산 가격 (USD)</th>
@@ -754,7 +761,7 @@ export const BinanceLiquidationsPanel: React.FC<BinanceLiquidationsPanelProps> =
                 <th className="py-2 px-3 text-right">명목가치 (USD)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70 text-xs">
+            <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800 text-xs">
               {recentList.map((ev) => (
                 <tr
                   key={ev.id}
@@ -762,19 +769,19 @@ export const BinanceLiquidationsPanel: React.FC<BinanceLiquidationsPanelProps> =
                   onMouseLeave={() => setHoveredId((prev) => (prev === ev.id ? null : prev))}
                   className={`transition-colors ${
                     hoveredItem?.event.id === ev.id
-                      ? 'bg-rose-500/12 text-slate-100'
-                      : 'hover:bg-slate-800/35 text-slate-300'
+                      ? 'bg-orange-50 dark:bg-orange-950/35 text-neutral-950 dark:text-neutral-50'
+                      : 'hover:bg-neutral-50 dark:hover:bg-neutral-900/60 text-neutral-700 dark:text-neutral-300'
                   }`}
                 >
-                  <td className="py-1.5 px-3 font-mono-tabular text-slate-400">
+                  <td className="py-1.5 px-3 font-mono-tabular text-neutral-500 dark:text-neutral-400">
                     {formatEventTimestamp(ev.eventTimeMs)}
                   </td>
                   <td className="py-1.5 px-3">
                     <span
                       className={`text-[11px] font-medium ${
                         ev.liquidationSide === 'long_liquidation'
-                          ? 'text-rose-300'
-                          : 'text-emerald-300'
+                          ? 'text-orange-600 dark:text-orange-500'
+                          : 'text-neutral-700 dark:text-neutral-300'
                       }`}
                     >
                       {ev.liquidationSide === 'long_liquidation'
@@ -782,16 +789,16 @@ export const BinanceLiquidationsPanel: React.FC<BinanceLiquidationsPanelProps> =
                         : '숏 청산 (BUY)'}
                     </span>
                   </td>
-                  <td className="py-1.5 px-3 text-right font-mono-tabular">
+                  <td className="py-1.5 px-3 text-right font-mono-tabular text-neutral-900 dark:text-neutral-100">
                     {formatUsd(ev.priceUsd, 2)}
                   </td>
-                  <td className="py-1.5 px-3 text-right font-mono-tabular text-slate-300">
+                  <td className="py-1.5 px-3 text-right font-mono-tabular text-neutral-600 dark:text-neutral-400">
                     {ev.quantityBtc.toLocaleString('en-US', {
                       minimumFractionDigits: 3,
                       maximumFractionDigits: 4,
                     })}
                   </td>
-                  <td className="py-1.5 px-3 text-right font-mono-tabular font-semibold text-rose-300">
+                  <td className="py-1.5 px-3 text-right font-mono-tabular font-semibold text-neutral-950 dark:text-neutral-50">
                     {formatUsd(ev.notionalUsd, 0)}
                   </td>
                 </tr>

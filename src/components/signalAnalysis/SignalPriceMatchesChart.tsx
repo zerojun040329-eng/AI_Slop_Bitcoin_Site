@@ -153,32 +153,32 @@ export const SignalPriceMatchesChart: React.FC<SignalPriceMatchesChartProps> = (
   return (
     <section
       id="similarity-price-map"
-      className="mx-auto w-full max-w-[1440px] px-5 py-6 border-b border-slate-800/80"
+      className="mx-auto w-full max-w-[1440px] px-5 py-6 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 transition-colors"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
         <div>
-          <h2 className="font-display text-base font-semibold text-slate-100">
+          <h2 className="font-display text-base font-bold text-neutral-950 dark:text-neutral-50">
             4년 BTCUSDT 5분봉 히스토리 및 유사 구간 매치 분포
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
             중복 제거된 독립 유사 시점({matches.length}건 표시)을 가격 차트 위 마커로 표시합니다. 마커를 클릭하면 해당 시점의 지표 벡터와 이후 24시간 가격 궤적을 확인할 수 있습니다.
           </p>
         </div>
-        <div className="flex items-center gap-4 text-[11px] text-slate-400">
+        <div className="flex items-center gap-4 text-[11px] text-neutral-600 dark:text-neutral-400">
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-2 w-2 rounded-full bg-emerald-400" />
+            <span className="inline-block h-2 w-2 rounded-full bg-orange-600" />
             24h 수익 (+)
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-2 w-2 rounded-full bg-rose-400" />
+            <span className="inline-block h-2 w-2 rounded-full bg-neutral-950 dark:bg-neutral-100" />
             24h 수익 (-)
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-2.5 w-2.5 rounded-full border-2 border-amber-300 bg-amber-400/30" />
+            <span className="inline-block h-2.5 w-2.5 rounded-full border-2 border-orange-600 bg-orange-50 dark:bg-orange-950/40" />
             선택 매치
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-3 w-0.5 bg-sky-400" />
+            <span className="inline-block h-3 w-0.5 bg-neutral-950 dark:bg-neutral-100" />
             기준 시점
           </span>
         </div>
@@ -186,7 +186,7 @@ export const SignalPriceMatchesChart: React.FC<SignalPriceMatchesChartProps> = (
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
         {/* Main 4-Year Price & Match Location SVG */}
-        <div className="xl:col-span-8 rounded-lg border border-slate-800 bg-[#0C121E] p-3">
+        <div className="xl:col-span-8 rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/50 p-3">
           {chartModel ? (
             <svg
               ref={svgRef}
@@ -205,13 +205,13 @@ export const SignalPriceMatchesChart: React.FC<SignalPriceMatchesChartProps> = (
                       x2={width - pad.right}
                       y1={y}
                       y2={y}
-                      stroke="#1E293B"
+                      stroke="var(--chart-grid)"
                       strokeDasharray="3 3"
                     />
                     <text
                       x={width - pad.right + 6}
                       y={y + 3}
-                      fill="#64748B"
+                      fill="var(--chart-axis)"
                       fontSize="10"
                       className="font-mono-tabular"
                     >
@@ -231,14 +231,13 @@ export const SignalPriceMatchesChart: React.FC<SignalPriceMatchesChartProps> = (
                       x2={x}
                       y1={pad.top}
                       y2={height - pad.bottom}
-                      stroke="#1E293B"
-                      strokeOpacity="0.6"
+                      stroke="var(--chart-grid)"
                     />
                     <text
                       x={x}
                       y={height - 10}
                       textAnchor="middle"
-                      fill="#64748B"
+                      fill="var(--chart-axis)"
                       fontSize="10"
                       className="font-mono-tabular"
                     >
@@ -252,7 +251,7 @@ export const SignalPriceMatchesChart: React.FC<SignalPriceMatchesChartProps> = (
               <path
                 d={chartModel.linePath}
                 fill="none"
-                stroke="#64748B"
+                stroke="var(--chart-axis)"
                 strokeWidth="1.4"
                 strokeLinejoin="round"
               />
@@ -263,7 +262,7 @@ export const SignalPriceMatchesChart: React.FC<SignalPriceMatchesChartProps> = (
                 x2={chartModel.xOf(targetTimestampMs)}
                 y1={pad.top}
                 y2={height - pad.bottom}
-                stroke="#38BDF8"
+                stroke="var(--chart-ink)"
                 strokeWidth="1.2"
                 strokeDasharray="4 3"
               />
@@ -271,8 +270,8 @@ export const SignalPriceMatchesChart: React.FC<SignalPriceMatchesChartProps> = (
                 cx={chartModel.xOf(targetTimestampMs)}
                 cy={chartModel.yOf(targetClose)}
                 r={5}
-                fill="#38BDF8"
-                stroke="#090D16"
+                fill="var(--chart-ink)"
+                stroke="var(--chart-dot-stroke)"
                 strokeWidth="1.5"
               />
 
@@ -284,10 +283,10 @@ export const SignalPriceMatchesChart: React.FC<SignalPriceMatchesChartProps> = (
                 const isSelected = m.matchRank === selectedMatchRank;
                 const fill =
                   ret24 === null
-                    ? '#94A3B8'
+                    ? 'var(--chart-zero)'
                     : ret24 >= 0
-                      ? '#10B981'
-                      : '#F43F5E';
+                      ? '#EA580C'
+                      : 'var(--chart-ink)';
 
                 return (
                   <g
@@ -295,14 +294,24 @@ export const SignalPriceMatchesChart: React.FC<SignalPriceMatchesChartProps> = (
                     className="cursor-pointer"
                     onClick={() => onSelectMatch(m)}
                   >
+                    {isSelected && (
+                      <circle
+                        cx={cx}
+                        cy={cy}
+                        r={10.5}
+                        fill="none"
+                        stroke="#EA580C"
+                        strokeWidth={1.8}
+                      />
+                    )}
                     <circle
                       cx={cx}
                       cy={cy}
-                      r={isSelected ? 7.5 : 4}
+                      r={isSelected ? 6.5 : 4}
                       fill={fill}
-                      fillOpacity={isSelected ? 0.95 : 0.72}
-                      stroke={isSelected ? '#FCD34D' : '#090D16'}
-                      strokeWidth={isSelected ? 2 : 1}
+                      fillOpacity={isSelected ? 1 : 0.78}
+                      stroke="var(--chart-dot-stroke)"
+                      strokeWidth={1.2}
                     />
                   </g>
                 );
@@ -316,7 +325,7 @@ export const SignalPriceMatchesChart: React.FC<SignalPriceMatchesChartProps> = (
                     x2={chartModel.xOf(hoverPoint.openTimeMs)}
                     y1={pad.top}
                     y2={height - pad.bottom}
-                    stroke="#94A3B8"
+                    stroke="var(--chart-zero)"
                     strokeWidth="0.9"
                     strokeDasharray="2 2"
                   />
@@ -326,14 +335,14 @@ export const SignalPriceMatchesChart: React.FC<SignalPriceMatchesChartProps> = (
                     width={194}
                     height={36}
                     rx={4}
-                    fill="#090D16"
-                    fillOpacity="0.92"
-                    stroke="#334155"
+                    fill="var(--chart-tooltip-bg)"
+                    fillOpacity="0.96"
+                    stroke="var(--border-strong)"
                   />
                   <text
                     x={Math.min(width - 202, Math.max(pad.left + 16, chartModel.xOf(hoverPoint.openTimeMs) + 16))}
                     y={pad.top + 21}
-                    fill="#94A3B8"
+                    fill="var(--chart-axis)"
                     fontSize="10"
                     className="font-mono-tabular"
                   >
@@ -342,7 +351,7 @@ export const SignalPriceMatchesChart: React.FC<SignalPriceMatchesChartProps> = (
                   <text
                     x={Math.min(width - 202, Math.max(pad.left + 16, chartModel.xOf(hoverPoint.openTimeMs) + 16))}
                     y={pad.top + 35}
-                    fill="#F8FAFC"
+                    fill="var(--chart-ink)"
                     fontSize="11"
                     fontWeight="600"
                     className="font-mono-tabular"
@@ -353,34 +362,34 @@ export const SignalPriceMatchesChart: React.FC<SignalPriceMatchesChartProps> = (
               )}
             </svg>
           ) : (
-            <div className="h-[280px] flex items-center justify-center text-xs text-slate-500">
+            <div className="h-[280px] flex items-center justify-center text-xs text-neutral-400 dark:text-neutral-500">
               가격 시계열 데이터가 없습니다.
             </div>
           )}
         </div>
 
         {/* Selected Match Post-Event Trajectory & Indicator Comparison */}
-        <div className="xl:col-span-4 rounded-lg border border-slate-800 bg-[#0C121E] p-4 flex flex-col justify-between">
+        <div className="xl:col-span-4 rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/50 p-4 flex flex-col justify-between">
           {loadingMatchDetail ? (
-            <div className="flex-1 flex items-center justify-center text-xs text-slate-400">
+            <div className="flex-1 flex items-center justify-center text-xs text-neutral-500 dark:text-neutral-400">
               선택된 유사 구간 궤적을 불러오는 중...
             </div>
           ) : selectedMatchDetail && trajModel ? (
             <div className="space-y-3">
-              <div className="flex items-start justify-between gap-2 border-b border-slate-800/80 pb-2.5">
+              <div className="flex items-start justify-between gap-2 border-b border-neutral-200 dark:border-neutral-800 pb-2.5">
                 <div>
-                  <div className="text-[11px] font-medium text-amber-300">
+                  <div className="text-[11px] font-semibold text-orange-600 dark:text-orange-500">
                     매치 #{selectedMatchRank} 상세 궤적 (-1h ~ +24h)
                   </div>
-                  <div className="font-mono-tabular text-xs font-semibold text-slate-100 mt-0.5">
+                  <div className="font-mono-tabular text-xs font-semibold text-neutral-950 dark:text-neutral-50 mt-0.5">
                     {formatUtcShort(selectedMatchDetail.openTimeMs)} UTC
                   </div>
                 </div>
                 <div className="text-right font-mono-tabular text-xs">
-                  <div className="text-slate-100 font-semibold">
+                  <div className="text-neutral-950 dark:text-neutral-50 font-semibold">
                     ${selectedMatchDetail.closePrice.toLocaleString(undefined, { maximumFractionDigits: 1 })}
                   </div>
-                  <div className="text-[11px] text-slate-400">
+                  <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
                     {selectedMatchDetail.regimeLabel} · d={selectedMatchDetail.mahalanobisDistance.toFixed(2)}
                   </div>
                 </div>
@@ -393,7 +402,7 @@ export const SignalPriceMatchesChart: React.FC<SignalPriceMatchesChartProps> = (
                   x2={trajModel.w - trajModel.p.right}
                   y1={trajModel.zeroY}
                   y2={trajModel.zeroY}
-                  stroke="#334155"
+                  stroke="var(--border-strong)"
                   strokeDasharray="3 3"
                 />
                 {/* Event trigger time (offset=0) */}
@@ -402,7 +411,7 @@ export const SignalPriceMatchesChart: React.FC<SignalPriceMatchesChartProps> = (
                   x2={trajModel.zeroX}
                   y1={trajModel.p.top}
                   y2={trajModel.h - trajModel.p.bottom}
-                  stroke="#F59E0B"
+                  stroke="#EA580C"
                   strokeWidth="1"
                   strokeDasharray="3 3"
                 />
@@ -410,7 +419,7 @@ export const SignalPriceMatchesChart: React.FC<SignalPriceMatchesChartProps> = (
                   x={trajModel.zeroX}
                   y={trajModel.h - 8}
                   textAnchor="middle"
-                  fill="#F59E0B"
+                  fill="#EA580C"
                   fontSize="9.5"
                   className="font-mono-tabular"
                 >
@@ -420,7 +429,7 @@ export const SignalPriceMatchesChart: React.FC<SignalPriceMatchesChartProps> = (
                   x={trajModel.w - trajModel.p.right}
                   y={trajModel.h - 8}
                   textAnchor="end"
-                  fill="#64748B"
+                  fill="var(--chart-axis)"
                   fontSize="9.5"
                   className="font-mono-tabular"
                 >
@@ -432,7 +441,7 @@ export const SignalPriceMatchesChart: React.FC<SignalPriceMatchesChartProps> = (
                     key={i}
                     x={trajModel.w - trajModel.p.right + 5}
                     y={trajModel.yOf(val) + 3}
-                    fill="#64748B"
+                    fill="var(--chart-axis)"
                     fontSize="9.5"
                     className="font-mono-tabular"
                   >
@@ -445,7 +454,7 @@ export const SignalPriceMatchesChart: React.FC<SignalPriceMatchesChartProps> = (
                   d={trajModel.path}
                   fill="none"
                   stroke={
-                    (selectedMatchDetail.forwardReturnsPct['24h'] ?? 0) >= 0 ? '#10B981' : '#F43F5E'
+                    (selectedMatchDetail.forwardReturnsPct['24h'] ?? 0) >= 0 ? '#EA580C' : 'var(--chart-ink)'
                   }
                   strokeWidth="1.75"
                   strokeLinejoin="round"
@@ -453,22 +462,22 @@ export const SignalPriceMatchesChart: React.FC<SignalPriceMatchesChartProps> = (
               </svg>
 
               {/* Horizon Returns Mini Strip */}
-              <div className="grid grid-cols-3 gap-1.5 pt-1 border-t border-slate-800/80 text-[11px] font-mono-tabular">
+              <div className="grid grid-cols-3 gap-1.5 pt-1 border-t border-neutral-200 dark:border-neutral-800 text-[11px] font-mono-tabular">
                 {(['30m', '1h', '3h', '6h', '12h', '24h'] as const).map((hk) => {
                   const v = selectedMatchDetail.forwardReturnsPct[hk];
                   return (
                     <div
                       key={hk}
-                      className="flex items-center justify-between rounded bg-[#090D16] px-2 py-1 border border-slate-800/70"
+                      className="flex items-center justify-between rounded bg-neutral-50 dark:bg-neutral-900 px-2 py-1 border border-neutral-200 dark:border-neutral-800"
                     >
-                      <span className="text-slate-400">{hk}</span>
+                      <span className="text-neutral-500 dark:text-neutral-400">{hk}</span>
                       <span
                         className={
                           v === null
-                            ? 'text-slate-500'
+                            ? 'text-neutral-400 dark:text-neutral-500'
                             : v >= 0
-                              ? 'text-emerald-400 font-medium'
-                              : 'text-rose-400 font-medium'
+                              ? 'text-orange-600 dark:text-orange-500 font-medium'
+                              : 'text-neutral-950 dark:text-neutral-100 font-medium'
                         }
                       >
                         {v === null ? 'N/A' : `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`}
@@ -481,9 +490,9 @@ export const SignalPriceMatchesChart: React.FC<SignalPriceMatchesChartProps> = (
               {/* Quick 8-Indicator raw summary */}
               <div className="grid grid-cols-2 gap-x-3 gap-y-1 pt-1 text-[11px]">
                 {selectedMatchDetail.indicators.map((ind) => (
-                  <div key={ind.id} className="flex items-center justify-between text-slate-400">
+                  <div key={ind.id} className="flex items-center justify-between text-neutral-500 dark:text-neutral-400">
                     <span>{INDICATOR_DEFINITIONS[ind.id].shortLabel}</span>
-                    <span className="font-mono-tabular text-slate-200">
+                    <span className="font-mono-tabular text-neutral-900 dark:text-neutral-100">
                       {ind.rawValue === null ? 'N/A' : ind.rawValue.toFixed(2)}
                     </span>
                   </div>
@@ -491,7 +500,7 @@ export const SignalPriceMatchesChart: React.FC<SignalPriceMatchesChartProps> = (
               </div>
             </div>
           ) : (
-            <div className="flex-1 flex items-center justify-center text-xs text-slate-500 text-center px-3">
+            <div className="flex-1 flex items-center justify-center text-xs text-neutral-400 dark:text-neutral-500 text-center px-3">
               차트 또는 매치 표에서 유사 구간을 선택하면 해당 시점의 지표 상태와 이후 24h 가격 경로가 표시됩니다.
             </div>
           )}

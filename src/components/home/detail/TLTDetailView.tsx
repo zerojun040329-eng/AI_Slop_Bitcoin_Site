@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import type { TltDetailPayload, TreasuryMaturityKey } from '../../../types/marketNetwork';
+import { useTheme } from '../../../context/ThemeContext';
 import {
   HOME_FUI_COLORS,
   getPolarityColor,
@@ -55,6 +56,7 @@ export const TLTDetailView: React.FC<TLTDetailViewProps> = ({
   animateReveal = true,
   isPending = false,
 }) => {
+  const { isDark } = useTheme();
   const [focusedMaturity, setFocusedMaturity] = useState<TreasuryMaturityKey | null>(null);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
@@ -139,8 +141,8 @@ export const TLTDetailView: React.FC<TLTDetailViewProps> = ({
       ? PAD_L + (activeIdx / (data.seriesDates.length - 1)) * plotW
       : PAD_L;
 
-  const spreadColor = getPolarityColor(getValuePolarity(data.spread10y2yPp));
-  const tltChangeColor = getPolarityColor(getValuePolarity(data.tltReference.change24hPct));
+  const spreadColor = getPolarityColor(getValuePolarity(data.spread10y2yPp), isDark);
+  const tltChangeColor = getPolarityColor(getValuePolarity(data.tltReference.change24hPct), isDark);
 
   const handleSvgMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
     if (data.seriesDates.length < 2) return;
@@ -156,20 +158,20 @@ export const TLTDetailView: React.FC<TLTDetailViewProps> = ({
     <div className="w-full space-y-5">
       {/* Explicit TLT ETF vs US Treasury Yield Distinction Notice + Reference Strip */}
       <div
-        className={`flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-[#F2F5F7]/12 ${
+        className={`flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-neutral-200 dark:border-neutral-800 ${
           animateReveal ? 'detail-reveal-fade' : ''
         }`}
         style={revealStyle(animateReveal, 0, 280)}
       >
-        <p className="text-xs text-[#F2F5F7]/75 leading-relaxed max-w-3xl">
+        <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-3xl">
           {data.etfDistinctionNote}
         </p>
 
         <div className="flex flex-wrap items-center gap-5 shrink-0 font-mono-tabular text-xs">
           <div>
-            <div className="text-[10px] text-[#F2F5F7]/50 font-sans">TLT ETF (참고 가격)</div>
+            <div className="text-[10px] text-neutral-500 dark:text-neutral-400 font-sans">TLT ETF (참고 가격)</div>
             <div className="flex items-baseline gap-2">
-              <span className="font-semibold text-[#F2F5F7]">
+              <span className="font-semibold text-neutral-950 dark:text-neutral-50">
                 {data.tltReference.priceUsd !== null
                   ? `$${data.tltReference.priceUsd.toFixed(2)}`
                   : isPending
@@ -186,8 +188,8 @@ export const TLTDetailView: React.FC<TLTDetailViewProps> = ({
             </div>
           </div>
 
-          <div className="pl-4 border-l border-[#F2F5F7]/15">
-            <div className="text-[10px] text-[#F2F5F7]/50 font-sans">10Y – 2Y 스프레드</div>
+          <div className="pl-4 border-l border-neutral-200 dark:border-neutral-800">
+            <div className="text-[10px] text-neutral-500 dark:text-neutral-400 font-sans">10Y – 2Y 스프레드</div>
             <div className="font-semibold" style={{ color: spreadColor }}>
               {formatDeltaPp(data.spread10y2yPp, isPending)}
             </div>
@@ -200,7 +202,7 @@ export const TLTDetailView: React.FC<TLTDetailViewProps> = ({
         {data.maturities.map((m, idx) => {
           const st = MATURITY_STYLES[m.maturity];
           const isFocused = focusedMaturity === m.maturity;
-          const deltaColor = getPolarityColor(getValuePolarity(m.change1dPp));
+          const deltaColor = getPolarityColor(getValuePolarity(m.change1dPp), isDark);
           return (
             <button
               key={m.maturity}
@@ -211,13 +213,13 @@ export const TLTDetailView: React.FC<TLTDetailViewProps> = ({
               onMouseDown={(e) => e.preventDefault()}
               className={`text-left px-3 py-2 rounded border transition-colors cursor-pointer focus:outline-none ${
                 isFocused
-                  ? 'border-[#35D6E8]/70 bg-[#0E1729]'
-                  : 'border-[#F2F5F7]/14 bg-[#080E1A]/75 hover:border-[#F2F5F7]/30'
+                  ? 'border-orange-600 bg-orange-50 dark:bg-orange-950/40'
+                  : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-neutral-400 dark:hover:border-neutral-600'
               } ${animateReveal ? 'detail-reveal-fade' : ''}`}
               style={revealStyle(animateReveal, 110 + idx * 45, 280)}
             >
               <div className="flex items-center justify-between gap-2 text-[11px]">
-                <span className="font-semibold text-[#F2F5F7]">{m.maturity}</span>
+                <span className="font-semibold text-neutral-950 dark:text-neutral-50">{m.maturity}</span>
                 <span
                   className="inline-block w-5 h-0.5"
                   style={{
@@ -228,14 +230,14 @@ export const TLTDetailView: React.FC<TLTDetailViewProps> = ({
                 />
               </div>
               <div className="mt-1 flex items-baseline justify-between font-mono-tabular">
-                <span className="text-sm font-semibold text-[#F2F5F7]">
+                <span className="text-sm font-semibold text-neutral-950 dark:text-neutral-50">
                   {formatYield(m.latestYieldPct, isPending)}
                 </span>
                 <span className="text-[11px]" style={{ color: deltaColor }}>
                   {formatDeltaPp(m.change1dPp, isPending)}
                 </span>
               </div>
-              <div className="text-[10px] font-mono-tabular text-[#F2F5F7]/48 mt-0.5">
+              <div className="text-[10px] font-mono-tabular text-neutral-500 dark:text-neutral-400 mt-0.5">
                 1M {formatDeltaPp(m.change1mPp, isPending)}
               </div>
             </button>
@@ -248,7 +250,7 @@ export const TLTDetailView: React.FC<TLTDetailViewProps> = ({
         className={`w-full overflow-x-auto ${animateReveal ? 'detail-reveal-fade' : ''}`}
         style={revealStyle(animateReveal, 220, 320)}
       >
-        <div className="flex items-center justify-between text-[11px] text-[#F2F5F7]/65 mb-1.5 px-1">
+        <div className="flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400 mb-1.5 px-1">
           <span className="font-mono-tabular">
             기준일: {activeDate ?? (isPending ? '—' : 'N/A')}
           </span>
@@ -256,8 +258,8 @@ export const TLTDetailView: React.FC<TLTDetailViewProps> = ({
             {MATURITY_ORDER.map((m) => {
               const val = data.seriesByMaturity[m]?.[activeIdx] ?? null;
               return (
-                <span key={m} className="text-[#F2F5F7]/85">
-                  <span className="text-[#F2F5F7]/50">{m} </span>
+                <span key={m} className="text-neutral-900 dark:text-neutral-100">
+                  <span className="text-neutral-400 dark:text-neutral-500">{m} </span>
                   {formatYield(val, isPending)}
                 </span>
               );
@@ -420,7 +422,7 @@ export const TLTDetailView: React.FC<TLTDetailViewProps> = ({
       </div>
 
       <div
-        className={`flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#F2F5F7]/50 pt-1 border-t border-[#F2F5F7]/10 ${
+        className={`flex flex-wrap items-center justify-between gap-2 text-[11px] text-neutral-500 dark:text-neutral-400 pt-1 border-t border-neutral-200 dark:border-neutral-800 ${
           animateReveal ? 'detail-reveal-fade' : ''
         }`}
         style={revealStyle(animateReveal, 660, 280)}

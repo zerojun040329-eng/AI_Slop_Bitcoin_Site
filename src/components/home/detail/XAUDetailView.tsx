@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import type { MetalNodeItem, XauDetailPayload } from '../../../types/marketNetwork';
+import { useTheme } from '../../../context/ThemeContext';
 import {
   HOME_FUI_COLORS,
   getPolarityColor,
@@ -57,10 +58,12 @@ export const XAUDetailView: React.FC<XAUDetailViewProps> = ({
   animateReveal = true,
   isPending = false,
 }) => {
+  const { isDark } = useTheme();
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   const centerPolarity = getValuePolarity(data.center.change1dPct);
-  const centerColor = getPolarityColor(centerPolarity);
+  const centerColor = getPolarityColor(centerPolarity, isDark);
+  const mutedInk = isDark ? 'rgba(250,250,250,0.45)' : 'rgba(10,10,10,0.45)';
 
   return (
     <div className="w-full flex flex-col lg:flex-row items-center gap-6">
@@ -136,7 +139,7 @@ export const XAUDetailView: React.FC<XAUDetailViewProps> = ({
             const pos = SATELLITE_POSITIONS[idx % SATELLITE_POSITIONS.length];
             const corr = sat.correlationToXau;
             const corrPolarity = getValuePolarity(corr);
-            const strokeColor = getPolarityColor(corrPolarity);
+            const strokeColor = getPolarityColor(corrPolarity, isDark);
             const absR = corr !== null ? Math.min(1, Math.abs(corr)) : 0.2;
             const isHovered = hoveredId === sat.id;
             const midX = (CX + pos.x) / 2;
@@ -173,14 +176,14 @@ export const XAUDetailView: React.FC<XAUDetailViewProps> = ({
                     height={22}
                     rx={4}
                     fill={HOME_FUI_COLORS.bgCanvas}
-                    stroke={rgbaFromPolarity(corrPolarity, isHovered ? 0.65 : 0.25)}
+                    stroke={rgbaFromPolarity(corrPolarity, isHovered ? 0.65 : 0.25, isDark)}
                     strokeWidth={0.9}
                   />
                   <text
                     x={midX}
                     y={midY + 4}
                     textAnchor="middle"
-                    fill={corr === null ? 'rgba(242,245,247,0.45)' : strokeColor}
+                    fill={corr === null ? mutedInk : strokeColor}
                     fontSize={11}
                     fontWeight={600}
                     style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums' }}
@@ -196,7 +199,7 @@ export const XAUDetailView: React.FC<XAUDetailViewProps> = ({
           {data.satellites.map((sat, idx) => {
             const pos = SATELLITE_POSITIONS[idx % SATELLITE_POSITIONS.length];
             const polarity = sat.status === 'unsupported' ? 'neutral' : getValuePolarity(sat.change1dPct);
-            const accent = getPolarityColor(polarity);
+            const accent = getPolarityColor(polarity, isDark);
             const isHovered = hoveredId === sat.id;
             const nodeDelay = 340 + idx * 70;
 
@@ -220,8 +223,8 @@ export const XAUDetailView: React.FC<XAUDetailViewProps> = ({
                     cx={pos.x}
                     cy={pos.y}
                     r={58}
-                    fill={isHovered ? '#0E1729' : '#080E1A'}
-                    stroke={rgbaFromPolarity(polarity, isPending ? 0.24 : sat.status === 'unsupported' ? 0.2 : isHovered ? 0.9 : 0.45)}
+                    fill={isHovered ? HOME_FUI_COLORS.bgSelected : HOME_FUI_COLORS.bgSurface}
+                    stroke={rgbaFromPolarity(polarity, isPending ? 0.24 : sat.status === 'unsupported' ? 0.2 : isHovered ? 0.9 : 0.45, isDark)}
                     strokeWidth={isHovered ? 1.7 : 1.15}
                     strokeDasharray={sat.status === 'unsupported' ? '4 4' : undefined}
                   />
@@ -265,7 +268,7 @@ export const XAUDetailView: React.FC<XAUDetailViewProps> = ({
                       x={pos.x}
                       y={pos.y + 29}
                       textAnchor="middle"
-                      fill={sat.status === 'unsupported' ? 'rgba(242,245,247,0.45)' : accent}
+                      fill={sat.status === 'unsupported' ? mutedInk : accent}
                       fontSize={11}
                       fontWeight={600}
                       style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums' }}
@@ -287,8 +290,8 @@ export const XAUDetailView: React.FC<XAUDetailViewProps> = ({
               cx={CX}
               cy={CY}
               r={68}
-              fill="#091120"
-              stroke={rgbaFromPolarity(centerPolarity, 0.72)}
+              fill={HOME_FUI_COLORS.bgSurface}
+              stroke={rgbaFromPolarity(centerPolarity, 0.72, isDark)}
               strokeWidth={1.65}
             />
             <text
@@ -340,19 +343,19 @@ export const XAUDetailView: React.FC<XAUDetailViewProps> = ({
 
       {/* Side Summary Table */}
       <aside
-        className={`w-full lg:w-[320px] shrink-0 space-y-4 border-t lg:border-t-0 lg:border-l border-[#F2F5F7]/12 pt-4 lg:pt-0 lg:pl-5 text-xs ${
+        className={`w-full lg:w-[320px] shrink-0 space-y-4 border-t lg:border-t-0 lg:border-l border-neutral-200 dark:border-neutral-800 pt-4 lg:pt-0 lg:pl-5 text-xs ${
           animateReveal ? 'detail-reveal-fade' : ''
         }`}
         style={revealStyle(animateReveal, 520, 360)}
       >
         <div className="space-y-1">
-          <div className="text-[11px] text-[#F2F5F7]/55 font-medium mb-1">금속별 시세 및 금(XAU) 상관계수</div>
-          <div className="divide-y divide-[#F2F5F7]/8">
+          <div className="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium mb-1">금속별 시세 및 금(XAU) 상관계수</div>
+          <div className="divide-y divide-neutral-100 dark:divide-neutral-800/80">
             {[data.center, ...data.satellites].map((m) => {
               const color =
                 m.status === 'unsupported'
-                  ? 'rgba(242,245,247,0.45)'
-                  : getPolarityColor(getValuePolarity(m.change1dPct));
+                  ? mutedInk
+                  : getPolarityColor(getValuePolarity(m.change1dPct), isDark);
               return (
                 <div
                   key={m.id}
@@ -361,16 +364,16 @@ export const XAUDetailView: React.FC<XAUDetailViewProps> = ({
                   className="py-2 flex items-center justify-between gap-2"
                 >
                   <div className="min-w-0">
-                    <div className="font-semibold text-[#F2F5F7] flex items-center gap-1.5">
+                    <div className="font-semibold text-neutral-950 dark:text-neutral-50 flex items-center gap-1.5">
                       <span>{m.nameKo}</span>
-                      <span className="text-[10px] text-[#F2F5F7]/45 font-mono-tabular">{m.unitLabel}</span>
+                      <span className="text-[10px] text-neutral-400 dark:text-neutral-500 font-mono-tabular">{m.unitLabel}</span>
                     </div>
-                    <div className="text-[10px] text-[#F2F5F7]/48 truncate">
+                    <div className="text-[10px] text-neutral-500 dark:text-neutral-400 truncate">
                       {m.sourceLabel} {m.lastDate ? `· ${m.lastDate}` : ''}
                     </div>
                   </div>
                   <div className="text-right font-mono-tabular shrink-0">
-                    <div className="text-[#F2F5F7]/90">{formatMetalPrice(m, isPending)}</div>
+                    <div className="text-neutral-900 dark:text-neutral-100">{formatMetalPrice(m, isPending)}</div>
                     <div className="text-[11px]" style={{ color }}>
                       {m.status === 'unsupported'
                         ? '미지원'
@@ -385,7 +388,7 @@ export const XAUDetailView: React.FC<XAUDetailViewProps> = ({
           </div>
         </div>
         {data.methodologyNote && (
-          <p className="pt-2 border-t border-[#F2F5F7]/12 text-[11px] text-[#F2F5F7]/50 leading-relaxed">
+          <p className="pt-2 border-t border-neutral-200 dark:border-neutral-800 text-[11px] text-neutral-500 dark:text-neutral-400 leading-relaxed">
             {data.methodologyNote}
           </p>
         )}

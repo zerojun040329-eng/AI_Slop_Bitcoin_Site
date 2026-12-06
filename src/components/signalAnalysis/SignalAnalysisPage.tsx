@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, RefreshCw, SlidersHorizontal } from 'lucide-react';
+import { AlertTriangle, Info, RefreshCw, SlidersHorizontal } from 'lucide-react';
 import {
   ALL_INDICATOR_IDS,
   INDICATOR_DEFINITIONS,
@@ -14,6 +14,7 @@ import {
   type SyncStatus,
 } from '../../types/signalAnalysis';
 import { REGIME_ORDER, REGIME_LABELS } from '../../quant/regimeAnalyzer';
+import { ThemeToggleButton } from '../layout/ThemeToggleButton';
 import { SignalPriceMatchesChart } from './SignalPriceMatchesChart';
 import { ForwardReturnChartsSection } from './ForwardReturnChartsSection';
 import { SignalAuditTabs } from './SignalAuditTabs';
@@ -64,6 +65,7 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
   const [selectedIndicators, setSelectedIndicators] = useState<IndicatorId[]>([]);
   const [ablationHorizon, setAblationHorizon] = useState<HorizonKey>('24h');
   const [showIndicatorPicker, setShowIndicatorPicker] = useState<boolean>(false);
+  const [showProvenance, setShowProvenance] = useState<boolean>(false);
 
   // Sync local controls when initial/latest analysis arrives
   useEffect(() => {
@@ -110,9 +112,9 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
   // Case 1: Initial loading
   if (loadingStatus && !status) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center px-5 py-24 text-center space-y-3">
-        <RefreshCw className="h-6 w-6 text-sky-400 animate-spin" />
-        <div className="text-sm font-medium text-slate-200">
+      <div className="flex-1 flex flex-col items-center justify-center bg-white dark:bg-neutral-950 px-5 py-24 text-center space-y-3">
+        <RefreshCw className="h-6 w-6 text-orange-600 animate-spin" />
+        <div className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
           Binance USDⓈ-M Futures 4년 5분봉 데이터 상태를 확인하는 중입니다
         </div>
       </div>
@@ -125,19 +127,19 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
     const pct = status?.progressPercent ?? 0;
 
     return (
-      <div className="flex-1 flex flex-col items-center justify-center px-5 py-20 text-center space-y-5">
+      <div className="flex-1 flex flex-col items-center justify-center bg-white dark:bg-neutral-950 px-5 py-20 text-center space-y-5">
         {isError ? (
-          <AlertTriangle className="h-7 w-7 text-rose-400" />
+          <AlertTriangle className="h-7 w-7 text-rose-600 dark:text-rose-400" />
         ) : (
-          <RefreshCw className="h-7 w-7 text-sky-400 animate-spin" />
+          <RefreshCw className="h-7 w-7 text-orange-600 animate-spin" />
         )}
         <div className="space-y-1.5 max-w-lg">
-          <h2 className="font-display text-base font-semibold text-slate-100">
+          <h2 className="font-display text-base font-semibold text-neutral-950 dark:text-neutral-50">
             {isError
               ? 'Binance 4년 5분봉 데이터 수집 중단'
               : 'Binance USDⓈ-M Futures 4년 5분봉 과거 데이터를 수집하고 있습니다'}
           </h2>
-          <p className="text-xs text-slate-400 leading-relaxed">
+          <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
             {isError
               ? status?.lastError ?? error ?? 'API 호출 중 오류가 발생했습니다.'
               : '최근 4년간의 BTCUSDT 5분봉(~420,480봉)을 검증된 원시 OHLCV 바이너리로 구축 중입니다. 불완전한 데이터로는 유사도 통계 분석을 실행하지 않습니다.'}
@@ -145,18 +147,18 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
         </div>
 
         {status && (
-          <div className="w-full max-w-md rounded-lg border border-slate-800 bg-[#0C121E] p-4 space-y-2.5 text-xs">
+          <div className="w-full max-w-md rounded border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 p-4 space-y-2.5 text-xs">
             <div className="flex items-center justify-between font-mono-tabular">
-              <span className="text-slate-400">진행률 ({status.phase})</span>
-              <span className="text-sky-300 font-semibold">{pct.toFixed(1)}%</span>
+              <span className="text-neutral-500 dark:text-neutral-400">진행률 ({status.phase})</span>
+              <span className="text-orange-600 dark:text-orange-500 font-semibold">{pct.toFixed(1)}%</span>
             </div>
-            <div className="h-2 w-full rounded bg-slate-800 overflow-hidden">
+            <div className="h-2 w-full rounded bg-neutral-200 dark:bg-neutral-800 overflow-hidden">
               <div
-                className="h-full bg-sky-400 transition-all duration-300"
+                className="h-full bg-orange-600 transition-all duration-300"
                 style={{ width: `${Math.min(100, Math.max(2, pct))}%` }}
               />
             </div>
-            <div className="flex items-center justify-between text-[11px] font-mono-tabular text-slate-400">
+            <div className="flex items-center justify-between text-[11px] font-mono-tabular text-neutral-500 dark:text-neutral-400">
               <span>
                 저장 봉수: {status.storedBars.toLocaleString()} / {status.targetMinBars.toLocaleString()}
               </span>
@@ -171,7 +173,7 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
           <button
             type="button"
             onClick={() => void onTriggerSync(false)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-medium text-slate-100 hover:bg-slate-700 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded border border-neutral-900 dark:border-neutral-100 bg-neutral-950 dark:bg-neutral-100 px-3.5 py-2 text-xs font-medium text-white dark:text-neutral-950 hover:bg-neutral-800 dark:hover:bg-neutral-200 cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             <span>동기화 재개</span>
@@ -188,53 +190,77 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
     status.phase === 'updating_incremental';
 
   return (
-    <div className="flex-1 flex flex-col">
-      {/* Live Provenance & Integrity Strip */}
-      <div className="border-b border-slate-800/80 bg-[#0A0F1A] px-5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-medium text-emerald-400">실제 API 연동 (Live)</span>
-          <span aria-hidden="true">·</span>
-          <span>
+    <div className="flex-1 flex flex-col bg-white dark:bg-neutral-950 text-neutral-950 dark:text-neutral-50 transition-colors">
+      {/* Compact Header Bar */}
+      <div className="border-b border-neutral-200 dark:border-neutral-800 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-baseline gap-3">
+          <h1 className="font-display text-lg font-bold tracking-tight text-neutral-950 dark:text-neutral-50">
+            시그널 유사도
+          </h1>
+          <span className="text-xs font-mono-tabular text-neutral-500 dark:text-neutral-400">
             {status.exchange} {status.symbol} ({status.interval})
           </span>
-          <span aria-hidden="true">·</span>
-          <span className="font-mono-tabular text-slate-300">
-            마감 5분봉 {integrity.totalStoredBars.toLocaleString()}개 (결측 {integrity.missingBarsTotal}개 · 중복제거{' '}
-            {integrity.duplicateRowsRemoved}개)
+          <span className="text-xs font-mono-tabular text-neutral-400 dark:text-neutral-500">
+            마감 5분봉 {integrity.totalStoredBars.toLocaleString()}개
           </span>
-          {integrity.startTimestampMs && integrity.endTimestampMs && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono-tabular text-slate-500">
-                {new Date(integrity.startTimestampMs).toISOString().slice(0, 10)} ~{' '}
-                {new Date(integrity.endTimestampMs).toISOString().slice(0, 16).replace('T', ' ')} UTC
-              </span>
-            </>
-          )}
         </div>
-        <div className="flex items-center gap-3">
+
+        <div className="flex items-center gap-2 relative">
+          <button
+            type="button"
+            onClick={() => setShowProvenance((prev) => !prev)}
+            className="inline-flex items-center gap-1.5 rounded border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-2.5 py-1.5 text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-800 cursor-pointer"
+          >
+            <Info className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" />
+            <span>데이터 출처</span>
+          </button>
+
           <button
             type="button"
             disabled={isSyncing}
             onClick={() => void onTriggerSync(false)}
-            className="inline-flex items-center gap-1 text-[11px] text-slate-300 hover:text-white disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded border border-neutral-900 dark:border-neutral-100 bg-neutral-950 dark:bg-neutral-100 px-3 py-1.5 text-xs font-medium text-white dark:text-neutral-950 hover:bg-neutral-800 dark:hover:bg-neutral-200 disabled:opacity-50 cursor-pointer"
           >
-            <RefreshCw className={`h-3 w-3 ${isSyncing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
             <span>{isSyncing ? '증분 동기화 중...' : '최신 봉 증분 업데이트'}</span>
           </button>
+
+          <ThemeToggleButton />
+
+          {showProvenance && (
+            <div className="absolute right-0 top-full mt-2 z-30 w-80 rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-3.5 shadow-lg text-xs space-y-2">
+              <div className="font-semibold text-neutral-950 dark:text-neutral-50 border-b border-neutral-100 dark:border-neutral-800 pb-1.5">
+                {status.exchange} {status.symbol} ({status.interval})
+              </div>
+              <div className="space-y-1 text-[11px] text-neutral-600 dark:text-neutral-400 font-mono-tabular">
+                <div>
+                  <strong className="font-sans text-neutral-900 dark:text-neutral-100">저장 봉수:</strong>{' '}
+                  {integrity.totalStoredBars.toLocaleString()}봉 (결측 {integrity.missingBarsTotal} · 중복제거{' '}
+                  {integrity.duplicateRowsRemoved})
+                </div>
+                {integrity.startTimestampMs && integrity.endTimestampMs && (
+                  <div>
+                    <strong className="font-sans text-neutral-900 dark:text-neutral-100">기간 (UTC):</strong>{' '}
+                    {new Date(integrity.startTimestampMs).toISOString().slice(0, 10)} ~{' '}
+                    {new Date(integrity.endTimestampMs).toISOString().slice(0, 16).replace('T', ' ')}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
       {/* Analysis Control Bar */}
       <section
         id="signal-controls"
-        className="border-b border-slate-800/80 bg-[#0C121E]/70 px-5 py-4"
+        className="border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/70 px-5 py-4"
       >
         <div className="mx-auto max-w-[1440px] space-y-3">
           <div className="flex flex-wrap items-end gap-3">
             {/* Target Timestamp */}
             <div className="space-y-1">
-              <label className="block text-[11px] font-medium text-slate-400">
+              <label className="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
                 기준 시점 (UTC 5분봉)
               </label>
               <div className="flex items-center gap-1.5">
@@ -247,7 +273,7 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
                     setUseLatestTarget(false);
                     setTargetInputStr(e.target.value);
                   }}
-                  className="rounded border border-slate-700 bg-[#090D16] px-2.5 py-1.5 text-xs font-mono-tabular text-slate-100 focus:border-sky-400 focus:outline-none"
+                  className="rounded border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-950 px-2.5 py-1.5 text-xs font-mono-tabular text-neutral-950 dark:text-neutral-50 dark:[color-scheme:dark] focus:border-orange-500 focus:outline-none"
                 />
                 <button
                   type="button"
@@ -258,10 +284,10 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
                     }
                     handleRun(undefined, true);
                   }}
-                  className={`px-2.5 py-1.5 rounded border text-xs whitespace-nowrap cursor-pointer ${
+                  className={`px-2.5 py-1.5 rounded border text-xs whitespace-nowrap cursor-pointer transition-colors ${
                     useLatestTarget
-                      ? 'border-sky-500/50 bg-sky-500/15 text-sky-300'
-                      : 'border-slate-700 bg-[#090D16] text-slate-300 hover:text-white'
+                      ? 'border-neutral-900 dark:border-neutral-100 bg-neutral-950 dark:bg-neutral-100 text-white dark:text-neutral-950 font-medium'
+                      : 'border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-950 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-900'
                   }`}
                 >
                   최신 마감봉
@@ -271,11 +297,11 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
 
             {/* Distance Metric */}
             <div className="space-y-1">
-              <label className="block text-[11px] font-medium text-slate-400">거리 척도</label>
+              <label className="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400">거리 척도</label>
               <select
                 value={distanceMetric}
                 onChange={(e) => setDistanceMetric(e.target.value as DistanceMetricType)}
-                className="rounded border border-slate-700 bg-[#090D16] px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
+                className="rounded border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-950 px-2.5 py-1.5 text-xs text-neutral-950 dark:text-neutral-50 dark:[color-scheme:dark] focus:border-orange-500 focus:outline-none"
               >
                 <option value="mahalanobis">마할라노비스 거리 (공분산 보정)</option>
                 <option value="euclidean">표준화 유클리드 거리</option>
@@ -284,7 +310,7 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
 
             {/* Threshold */}
             <div className="space-y-1">
-              <label className="block text-[11px] font-medium text-slate-400">
+              <label className="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
                 유사도 거리 임계값 (Threshold)
               </label>
               <div className="flex items-center gap-1.5">
@@ -295,7 +321,7 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
                   max="10"
                   value={thresholdInput}
                   onChange={(e) => setThresholdInput(e.target.value)}
-                  className="w-20 rounded border border-slate-700 bg-[#090D16] px-2.5 py-1.5 text-xs font-mono-tabular text-slate-100 focus:border-sky-400 focus:outline-none"
+                  className="w-20 rounded border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-950 px-2.5 py-1.5 text-xs font-mono-tabular text-neutral-950 dark:text-neutral-50 dark:[color-scheme:dark] focus:border-orange-500 focus:outline-none"
                 />
                 {analysis && (
                   <div className="flex items-center gap-1 text-[11px] font-mono-tabular">
@@ -306,7 +332,7 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
                         setThresholdInput(v.toFixed(2));
                         handleRun(v);
                       }}
-                      className="px-2 py-1 rounded border border-slate-700 bg-[#090D16] text-slate-300 hover:border-slate-500 cursor-pointer"
+                      className="px-2 py-1 rounded border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-950 text-neutral-700 dark:text-neutral-300 hover:border-neutral-400 dark:hover:border-neutral-500 cursor-pointer"
                       title="상위 ~0.15% 근접 매치"
                     >
                       엄격 ({analysis.thresholdGuidance.recommendedLow.toFixed(2)})
@@ -318,7 +344,7 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
                         setThresholdInput(v.toFixed(2));
                         handleRun(v);
                       }}
-                      className="px-2 py-1 rounded border border-slate-700 bg-[#090D16] text-slate-300 hover:border-slate-500 cursor-pointer"
+                      className="px-2 py-1 rounded border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-950 text-neutral-700 dark:text-neutral-300 hover:border-neutral-400 dark:hover:border-neutral-500 cursor-pointer"
                       title="상위 ~0.5% 근접 매치"
                     >
                       권장 ({analysis.thresholdGuidance.recommendedMid.toFixed(2)})
@@ -330,7 +356,7 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
                         setThresholdInput(v.toFixed(2));
                         handleRun(v);
                       }}
-                      className="px-2 py-1 rounded border border-slate-700 bg-[#090D16] text-slate-300 hover:border-slate-500 cursor-pointer"
+                      className="px-2 py-1 rounded border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-950 text-neutral-700 dark:text-neutral-300 hover:border-neutral-400 dark:hover:border-neutral-500 cursor-pointer"
                       title="상위 ~1.5% 근접 매치"
                     >
                       확장 ({analysis.thresholdGuidance.recommendedHigh.toFixed(2)})
@@ -342,11 +368,11 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
 
             {/* Min Gap Hours */}
             <div className="space-y-1">
-              <label className="block text-[11px] font-medium text-slate-400">중복 제거 최소 간격</label>
+              <label className="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400">중복 제거 최소 간격</label>
               <select
                 value={minGapHours}
                 onChange={(e) => setMinGapHours(Number(e.target.value))}
-                className="rounded border border-slate-700 bg-[#090D16] px-2.5 py-1.5 text-xs font-mono-tabular text-slate-100 focus:border-sky-400 focus:outline-none"
+                className="rounded border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-950 px-2.5 py-1.5 text-xs font-mono-tabular text-neutral-950 dark:text-neutral-50 dark:[color-scheme:dark] focus:border-orange-500 focus:outline-none"
               >
                 <option value={12}>12시간 (144봉)</option>
                 <option value={24}>24시간 (288봉 · 기본)</option>
@@ -357,11 +383,11 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
 
             {/* Market Regime Filter */}
             <div className="space-y-1">
-              <label className="block text-[11px] font-medium text-slate-400">시장 체제 필터</label>
+              <label className="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400">시장 체제 필터</label>
               <select
                 value={regimeFilter}
                 onChange={(e) => setRegimeFilter(e.target.value as MarketRegimeId | 'all')}
-                className="rounded border border-slate-700 bg-[#090D16] px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
+                className="rounded border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-950 px-2.5 py-1.5 text-xs text-neutral-950 dark:text-neutral-50 dark:[color-scheme:dark] focus:border-orange-500 focus:outline-none"
               >
                 <option value="all">전체 시장</option>
                 {REGIME_ORDER.map((id) => (
@@ -374,11 +400,11 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
 
             {/* Ablation Horizon */}
             <div className="space-y-1">
-              <label className="block text-[11px] font-medium text-slate-400">비교/Ablation 시계</label>
+              <label className="block text-[11px] font-medium text-neutral-500 dark:text-neutral-400">비교/Ablation 시계</label>
               <select
                 value={ablationHorizon}
                 onChange={(e) => setAblationHorizon(e.target.value as HorizonKey)}
-                className="rounded border border-slate-700 bg-[#090D16] px-2.5 py-1.5 text-xs font-mono-tabular text-slate-100 focus:border-sky-400 focus:outline-none"
+                className="rounded border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-950 px-2.5 py-1.5 text-xs font-mono-tabular text-neutral-950 dark:text-neutral-50 dark:[color-scheme:dark] focus:border-orange-500 focus:outline-none"
               >
                 {(['30m', '1h', '3h', '6h', '12h', '24h'] as HorizonKey[]).map((hk) => (
                   <option key={hk} value={hk}>
@@ -393,9 +419,9 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
               <button
                 type="button"
                 onClick={() => setShowIndicatorPicker((v) => !v)}
-                className="inline-flex items-center gap-1.5 rounded border border-slate-700 bg-[#090D16] px-3 py-1.5 text-xs text-slate-200 hover:border-slate-500 cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 rounded border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-950 px-3 py-1.5 text-xs text-neutral-700 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-500 cursor-pointer whitespace-nowrap"
               >
-                <SlidersHorizontal className="h-3.5 w-3.5 text-slate-400" />
+                <SlidersHorizontal className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" />
                 <span>지표 축 ({selectedIndicators.length}/8)</span>
               </button>
 
@@ -403,7 +429,7 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
                 type="button"
                 disabled={runningAnalysis}
                 onClick={() => handleRun()}
-                className="inline-flex items-center gap-1.5 rounded bg-sky-500 px-4 py-1.5 text-xs font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-60 cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 rounded bg-orange-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-orange-500 disabled:opacity-60 cursor-pointer whitespace-nowrap"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${runningAnalysis ? 'animate-spin' : ''}`} />
                 <span>{runningAnalysis ? '연산 중...' : '유사 구간 분석 실행'}</span>
@@ -413,7 +439,7 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
 
           {/* Collapsible Indicator Picker */}
           {showIndicatorPicker && (
-            <div className="rounded border border-slate-800 bg-[#090D16] p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
               <div className="flex flex-wrap items-center gap-2">
                 {ALL_INDICATOR_IDS.map((id) => {
                   const active = selectedIndicators.includes(id);
@@ -425,12 +451,12 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
                       onClick={() => handleToggleIndicator(id)}
                       className={`px-2.5 py-1 rounded border transition-colors cursor-pointer ${
                         active
-                          ? 'border-sky-500/60 bg-sky-500/20 text-sky-200'
-                          : 'border-slate-800 bg-slate-900 text-slate-400 hover:text-slate-200'
+                          ? 'border-orange-500 bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-300 font-medium'
+                          : 'border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100'
                       }`}
                     >
                       {INDICATOR_DEFINITIONS[id].shortLabel}
-                      {excludedByIndep && <span className="ml-1 text-[10px] text-amber-300">(중복)</span>}
+                      {excludedByIndep && <span className="ml-1 text-[10px] text-orange-600 dark:text-orange-400">(중복)</span>}
                     </button>
                   );
                 })}
@@ -440,7 +466,7 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
                   <button
                     type="button"
                     onClick={() => setSelectedIndicators(analysis.independence.activeIndicatorIds)}
-                    className="text-sky-300 hover:underline cursor-pointer"
+                    className="text-orange-600 dark:text-orange-500 hover:underline cursor-pointer"
                   >
                     독립 {analysis.independence.activeIndicatorIds.length}개 선택
                   </button>
@@ -448,7 +474,7 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setSelectedIndicators([...ALL_INDICATOR_IDS])}
-                  className="text-slate-400 hover:text-slate-200 hover:underline cursor-pointer"
+                  className="text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 hover:underline cursor-pointer"
                 >
                   전체 8개 선택
                 </button>
@@ -457,13 +483,13 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
           )}
 
           {error && (
-            <div className="rounded border border-rose-800/70 bg-rose-950/30 px-3 py-2 text-xs text-rose-200">
+            <div className="rounded border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-3 py-2 text-xs text-rose-700 dark:text-rose-200">
               {error}
             </div>
           )}
 
           {analysis?.thresholdGuidance.warningMessage && (
-            <div className="rounded border border-amber-700/60 bg-amber-950/25 px-3 py-2 text-xs text-amber-200">
+            <div className="rounded border border-orange-200 dark:border-orange-800 bg-orange-50 dark:bg-orange-950/40 px-3 py-2 text-xs text-orange-800 dark:text-orange-200">
               {analysis.thresholdGuidance.warningMessage}
             </div>
           )}
@@ -473,8 +499,8 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
       {/* Main Content once analysis is computed */}
       {!analysis ? (
         <div className="flex-1 flex flex-col items-center justify-center py-20 px-5 text-center space-y-3">
-          <RefreshCw className="h-6 w-6 text-sky-400 animate-spin" />
-          <div className="text-sm text-slate-200">
+          <RefreshCw className="h-6 w-6 text-orange-600 animate-spin" />
+          <div className="text-sm text-neutral-700 dark:text-neutral-300">
             4년 5분봉 지표 계산 및 유사도 통계 엔진을 초기화하는 중입니다...
           </div>
         </div>
@@ -483,19 +509,19 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
           {/* Section B: Target Candle State & 8 Technical Indicators */}
           <section
             id="signal-indicators"
-            className="mx-auto w-full max-w-[1440px] px-5 py-6 border-b border-slate-800/80 space-y-4"
+            className="mx-auto w-full max-w-[1440px] px-5 py-6 border-b border-neutral-200 dark:border-neutral-800 space-y-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2.5">
-                  <h1 className="font-display text-lg font-semibold text-slate-50">
+                  <h2 className="font-display text-base font-bold text-neutral-950 dark:text-neutral-50">
                     기준 시점 시장 상태 및 8대 기술적 시그널
-                  </h1>
-                  <span className="text-xs font-medium text-sky-300">
+                  </h2>
+                  <span className="text-xs font-medium text-orange-600 dark:text-orange-500">
                     · {analysis.targetState.regimeLabel}
                   </span>
                 </div>
-                <p className="text-xs text-slate-400 font-mono-tabular mt-0.5">
+                <p className="text-xs text-neutral-500 dark:text-neutral-400 font-mono-tabular mt-0.5">
                   대상 5분봉: {new Date(analysis.targetState.openTimeMs).toISOString().replace('T', ' ').slice(0, 16)} UTC ·
                   종가 ${analysis.targetState.close.toLocaleString(undefined, { maximumFractionDigits: 1 })} ·
                   거래량 {analysis.targetState.volume.toFixed(1)} BTC
@@ -505,21 +531,21 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
               {/* Compact Key KPI Strip */}
               <div className="flex flex-wrap items-center gap-6 text-xs">
                 <div>
-                  <div className="text-[11px] text-slate-400">원시 후보 → 독립 매치</div>
-                  <div className="font-mono-tabular text-sm font-semibold text-slate-100">
+                  <div className="text-[11px] text-neutral-500 dark:text-neutral-400">원시 후보 → 독립 매치</div>
+                  <div className="font-mono-tabular text-sm font-semibold text-neutral-950 dark:text-neutral-50">
                     {analysis.clustering.rawCandidatesCount.toLocaleString()} →{' '}
-                    <span className="text-sky-300">{analysis.clustering.acceptedCount.toLocaleString()}건</span>
+                    <span className="text-orange-600 dark:text-orange-500">{analysis.clustering.acceptedCount.toLocaleString()}건</span>
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] text-slate-400">적용 척도 · 임계값</div>
-                  <div className="font-mono-tabular text-sm font-semibold text-slate-100">
+                  <div className="text-[11px] text-neutral-500 dark:text-neutral-400">적용 척도 · 임계값</div>
+                  <div className="font-mono-tabular text-sm font-semibold text-neutral-950 dark:text-neutral-50">
                     {analysis.request.distanceMetric === 'mahalanobis' ? 'Mahalanobis' : 'Euclidean'} ≤{' '}
                     {analysis.request.threshold.toFixed(2)}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] text-slate-400">24h 기대수익 / 승률</div>
+                  <div className="text-[11px] text-neutral-500 dark:text-neutral-400">24h 기대수익 / 승률</div>
                   {(() => {
                     const h24 = analysis.horizonStats.find((h) => h.horizon === '24h');
                     return (
@@ -527,18 +553,18 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
                         <span
                           className={
                             h24?.meanReturnPct === null || h24?.meanReturnPct === undefined
-                              ? 'text-slate-400'
+                              ? 'text-neutral-400 dark:text-neutral-500'
                               : h24.meanReturnPct >= 0
-                                ? 'text-emerald-400'
-                                : 'text-rose-400'
+                                ? 'text-orange-600 dark:text-orange-500'
+                                : 'text-neutral-950 dark:text-neutral-100'
                           }
                         >
                           {h24?.meanReturnPct !== null && h24?.meanReturnPct !== undefined
                             ? `${h24.meanReturnPct >= 0 ? '+' : ''}${h24.meanReturnPct.toFixed(3)}%`
                             : 'N/A'}
                         </span>
-                        <span className="text-slate-500"> / </span>
-                        <span className="text-slate-200">
+                        <span className="text-neutral-300 dark:text-neutral-700"> / </span>
+                        <span className="text-neutral-900 dark:text-neutral-100">
                           {h24?.winRatePct !== null && h24?.winRatePct !== undefined
                             ? `${h24.winRatePct.toFixed(1)}%`
                             : 'N/A'}
@@ -560,24 +586,24 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
                 return (
                   <div
                     key={snap.id}
-                    className={`rounded-lg border p-3.5 transition-colors ${
+                    className={`rounded border p-3.5 transition-colors ${
                       isSelectedAxis
-                        ? 'border-slate-700 bg-[#0C121E]'
-                        : 'border-slate-800/70 bg-[#0A0F1A] opacity-80'
+                        ? 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60'
+                        : 'border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/30 opacity-75'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <div className="text-xs font-semibold text-slate-100">{def.shortLabel}</div>
-                        <div className="text-[11px] text-slate-400">{def.koreanName}</div>
+                        <div className="text-xs font-semibold text-neutral-950 dark:text-neutral-50">{def.shortLabel}</div>
+                        <div className="text-[11px] text-neutral-500 dark:text-neutral-400">{def.koreanName}</div>
                       </div>
                       <span
                         className={`text-[10px] font-medium ${
                           isSelectedAxis
-                            ? 'text-sky-300'
+                            ? 'text-orange-600 dark:text-orange-500'
                             : isExcludedRedundant
-                              ? 'text-amber-300'
-                              : 'text-slate-500'
+                              ? 'text-neutral-600 dark:text-neutral-400'
+                              : 'text-neutral-400 dark:text-neutral-500'
                         }`}
                       >
                         {isSelectedAxis ? '벡터 포함' : isExcludedRedundant ? '중복 제외' : '비활성'}
@@ -585,23 +611,23 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
                     </div>
 
                     <div className="mt-2.5 flex items-baseline justify-between font-mono-tabular">
-                      <span className="text-lg font-semibold text-slate-50">
+                      <span className="text-lg font-semibold text-neutral-950 dark:text-neutral-50">
                         {snap.rawValue === null ? 'N/A' : snap.rawValue.toFixed(3)}
                       </span>
-                      <span className="text-[11px] text-slate-400">
+                      <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
                         Z {snap.normalizedValue === null ? 'N/A' : `${snap.normalizedValue >= 0 ? '+' : ''}${snap.normalizedValue.toFixed(2)}σ`}
                       </span>
                     </div>
 
                     {/* Causal percentile bar */}
                     <div className="mt-2 space-y-1">
-                      <div className="h-1 w-full rounded bg-slate-800 overflow-hidden">
+                      <div className="h-1 w-full rounded bg-neutral-100 dark:bg-neutral-800 overflow-hidden">
                         <div
-                          className="h-full bg-sky-400/80"
+                          className="h-full bg-orange-600"
                           style={{ width: `${Math.max(2, snap.percentileRank ?? 0)}%` }}
                         />
                       </div>
-                      <div className="flex items-center justify-between text-[10px] text-slate-500 font-mono-tabular">
+                      <div className="flex items-center justify-between text-[10px] text-neutral-500 dark:text-neutral-400 font-mono-tabular">
                         <span>인과적 백분위</span>
                         <span>
                           {snap.percentileRank === null ? 'N/A' : `${snap.percentileRank.toFixed(1)}%`}
@@ -609,7 +635,7 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
                       </div>
                     </div>
 
-                    <div className="mt-2 pt-2 border-t border-slate-800/70 text-[10px] text-slate-500 truncate" title={def.formulaSummary}>
+                    <div className="mt-2 pt-2 border-t border-neutral-100 dark:border-neutral-800 text-[10px] text-neutral-500 dark:text-neutral-400 truncate" title={def.formulaSummary}>
                       {def.formulaSummary}
                     </div>
                   </div>
@@ -639,37 +665,6 @@ export const SignalAnalysisPage: React.FC<SignalAnalysisPageProps> = ({
             selectedMatchRank={selectedMatchRank}
             onSelectMatch={(m) => void onSelectMatch(m)}
           />
-
-          {/* Section F: Architecture & Quantitative Methodology Footer */}
-          <section
-            id="architecture"
-            className="mx-auto w-full max-w-[1440px] px-5 border-t border-slate-800/80 pt-8 pb-10 grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-slate-400"
-          >
-            <div>
-              <h3 className="text-sm font-semibold text-slate-200 mb-1.5">
-                데이터 파이프라인 및 인과성 원칙
-              </h3>
-              <p className="leading-relaxed">
-                Binance USDⓈ-M Futures <strong className="text-slate-200">BTCUSDT 5분봉</strong> 최근 4년치를 마감 완료 봉만 필터링하여 원시 OHLCV 바이너리로 영구 저장합니다. 모든 지표 정규화·공분산 행렬·시장 체제 분류·유사 구간 탐색은 기준 시점(<span className="font-mono-tabular">t</span>) 이전 데이터만 사용하는 <strong className="text-sky-300">엄격한 인과적(Causal)</strong> 구조로 미래 정보 누수를 차단합니다.
-              </p>
-            </div>
-            <div>
-              <h3 className="text-sm font-semibold text-slate-200 mb-1.5">
-                8대 기술적 시그널 및 중복성 제어
-              </h3>
-              <p className="leading-relaxed">
-                외부 지표 라이브러리 없이 순수 수학 공식으로 ER(48), Wilder RSI(14), VWAP-Z(48), 실현변동성 RV(48), 상대거래량 RVOL(48), 매수압력 VP(12), Donchian(48), Amihud 비유동성(48)을 직접 계산합니다. Pearson/Spearman 상관계수 <span className="font-mono-tabular">|r| ≥ 0.80</span> 중복 축은 감사 행렬을 통해 자동 감지·제외 권고하며, 마할라노비스 거리로 지표 간 상관구조를 보정합니다.
-              </p>
-            </div>
-            <div>
-              <h3 className="text-sm font-semibold text-slate-200 mb-1.5">
-                시간적 중복 제거 및 통계적 엄격성
-              </h3>
-              <p className="leading-relaxed">
-                연속된 5분봉 군집 과대표집을 방지하기 위해 최소 <span className="font-mono-tabular">24시간</span> 간격으로 탐욕적 중복 제거를 수행합니다. 모든 사후 수익률 검정은 자기상관을 반영한 유효표본수(ESS), 원형 블록 부트스트랩 95% 신뢰구간, Newey-West HAC, Welch t, Mann-Whitney U 및 6개 시계 동시 Benjamini-Hochberg FDR 다중검정 보정을 적용합니다.
-              </p>
-            </div>
-          </section>
         </>
       )}
     </div>

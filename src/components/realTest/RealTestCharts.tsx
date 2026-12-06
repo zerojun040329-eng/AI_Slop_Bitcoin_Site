@@ -69,7 +69,7 @@ export const SpotDcaPriceWindowChart: React.FC<{ cycle: HalvingCycleBacktest }> 
 
   if (priceContextSeries.length < 2) {
     return (
-      <div className="h-[270px] flex items-center justify-center text-xs text-slate-500">
+      <div className="h-[270px] flex items-center justify-center text-xs text-neutral-400 dark:text-neutral-500">
         표시할 사이클 일봉 데이터가 부족합니다.
       </div>
     );
@@ -110,8 +110,8 @@ export const SpotDcaPriceWindowChart: React.FC<{ cycle: HalvingCycleBacktest }> 
             y={pad.top}
             width={Math.max(2, xOf(dcaEndIdx) - xOf(dcaStartIdx))}
             height={plotH}
-            fill="#0EA5E9"
-            fillOpacity={0.09}
+            fill="#EA580C"
+            fillOpacity={0.08}
           />
         )}
 
@@ -120,12 +120,12 @@ export const SpotDcaPriceWindowChart: React.FC<{ cycle: HalvingCycleBacktest }> 
           const y = yOf(tick);
           return (
             <g key={i}>
-              <line x1={pad.left} y1={y} x2={width - pad.right} y2={y} stroke="#1E293B" strokeWidth={1} />
+              <line x1={pad.left} y1={y} x2={width - pad.right} y2={y} stroke="var(--chart-grid)" strokeWidth={1} />
               <text
                 x={pad.left - 8}
                 y={y + 3.5}
                 textAnchor="end"
-                className="fill-slate-500 text-[10px] font-mono-tabular"
+                className="fill-neutral-500 dark:fill-neutral-400 text-[10px] font-mono-tabular"
               >
                 {formatUsdShort(tick)}
               </text>
@@ -141,7 +141,7 @@ export const SpotDcaPriceWindowChart: React.FC<{ cycle: HalvingCycleBacktest }> 
               y1={avgY}
               x2={width - pad.right}
               y2={avgY}
-              stroke="#38BDF8"
+              stroke="#EA580C"
               strokeWidth={1.2}
               strokeDasharray="4 4"
             />
@@ -149,7 +149,7 @@ export const SpotDcaPriceWindowChart: React.FC<{ cycle: HalvingCycleBacktest }> 
               x={width - pad.right - 4}
               y={avgY - 5}
               textAnchor="end"
-              className="fill-sky-300 text-[10px] font-mono-tabular"
+              className="fill-orange-600 dark:fill-orange-500 text-[10px] font-mono-tabular"
             >
               평균 단가 {formatUsdExact(spotDca.averageEntryPriceUsd!)}
             </text>
@@ -164,14 +164,14 @@ export const SpotDcaPriceWindowChart: React.FC<{ cycle: HalvingCycleBacktest }> 
               y1={pad.top}
               x2={xOf(optEntryIdx)}
               y2={pad.top + plotH}
-              stroke="#F59E0B"
+              stroke="var(--chart-axis)"
               strokeWidth={1}
               strokeDasharray="3 3"
             />
             <text
               x={xOf(optEntryIdx) + 4}
               y={pad.top + 12}
-              className="fill-amber-400 text-[10px] font-mono-tabular"
+              className="fill-neutral-600 dark:fill-neutral-400 text-[10px] font-mono-tabular"
             >
               +18M 옵션진입
             </text>
@@ -185,14 +185,14 @@ export const SpotDcaPriceWindowChart: React.FC<{ cycle: HalvingCycleBacktest }> 
               y1={pad.top}
               x2={xOf(optExpiryIdx)}
               y2={pad.top + plotH}
-              stroke="#A78BFA"
+              stroke="var(--chart-ink)"
               strokeWidth={1}
               strokeDasharray="3 3"
             />
             <text
               x={xOf(optExpiryIdx) + 4}
               y={pad.top + 24}
-              className="fill-violet-300 text-[10px] font-mono-tabular"
+              className="fill-neutral-900 dark:fill-neutral-100 text-[10px] font-mono-tabular"
             >
               +30M 옵션만기
             </text>
@@ -200,10 +200,10 @@ export const SpotDcaPriceWindowChart: React.FC<{ cycle: HalvingCycleBacktest }> 
         )}
 
         {/* BTC Daily Close Line */}
-        <path d={linePath} fill="none" stroke="#E2E8F0" strokeWidth={1.6} />
+        <path d={linePath} fill="none" stroke="var(--chart-ink)" strokeWidth={1.6} />
 
         {/* X Axis Date Labels */}
-        <text x={pad.left} y={height - 8} className="fill-slate-500 text-[10px] font-mono-tabular">
+        <text x={pad.left} y={height - 8} className="fill-neutral-500 dark:fill-neutral-400 text-[10px] font-mono-tabular">
           {priceContextSeries[0].date} (반감기)
         </text>
         {dcaStartIdx >= 0 && (
@@ -211,7 +211,7 @@ export const SpotDcaPriceWindowChart: React.FC<{ cycle: HalvingCycleBacktest }> 
             x={xOf(dcaStartIdx)}
             y={height - 8}
             textAnchor="middle"
-            className="fill-sky-400 text-[10px] font-mono-tabular"
+            className="fill-orange-600 dark:fill-orange-500 text-[10px] font-mono-tabular"
           >
             {schedule.dcaStartDate} (+24M 매수개시)
           </text>
@@ -220,7 +220,7 @@ export const SpotDcaPriceWindowChart: React.FC<{ cycle: HalvingCycleBacktest }> 
           x={width - pad.right}
           y={height - 8}
           textAnchor="end"
-          className="fill-slate-500 text-[10px] font-mono-tabular"
+          className="fill-neutral-500 dark:fill-neutral-400 text-[10px] font-mono-tabular"
         >
           {priceContextSeries[priceContextSeries.length - 1].date}
         </text>
@@ -233,7 +233,7 @@ export const SpotDcaPriceWindowChart: React.FC<{ cycle: HalvingCycleBacktest }> 
               y1={pad.top}
               x2={xOf(hoverIdx)}
               y2={pad.top + plotH}
-              stroke="#64748B"
+              stroke="var(--chart-zero)"
               strokeWidth={1}
               strokeDasharray="2 2"
             />
@@ -241,8 +241,8 @@ export const SpotDcaPriceWindowChart: React.FC<{ cycle: HalvingCycleBacktest }> 
               cx={xOf(hoverIdx)}
               cy={yOf(activePoint.priceUsd)}
               r={4}
-              fill="#38BDF8"
-              stroke="#090D16"
+              fill="#EA580C"
+              stroke="var(--chart-dot-stroke)"
               strokeWidth={1.5}
             />
           </g>
@@ -250,12 +250,12 @@ export const SpotDcaPriceWindowChart: React.FC<{ cycle: HalvingCycleBacktest }> 
       </svg>
 
       {activePoint && (
-        <div className="mt-1.5 flex flex-wrap items-center justify-between text-[11px] text-slate-400 font-mono-tabular px-1">
+        <div className="mt-1.5 flex flex-wrap items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400 font-mono-tabular px-1">
           <span>
-            일자 <strong className="text-slate-100">{activePoint.date} UTC</strong> · 종가{' '}
-            <strong className="text-slate-100">{formatUsdExact(activePoint.priceUsd)}</strong>
+            일자 <strong className="text-neutral-950 dark:text-neutral-50">{activePoint.date} UTC</strong> · 종가{' '}
+            <strong className="text-neutral-950 dark:text-neutral-50">{formatUsdExact(activePoint.priceUsd)}</strong>
           </span>
-          <span className="text-sky-400">
+          <span className="text-orange-600 dark:text-orange-500 font-medium">
             {activePoint.date >= schedule.dcaStartDate && activePoint.date <= schedule.dcaLastScheduledBuyDate
               ? '적립식 매수 구간 (+24~36M)'
               : '매수 대기/사전 구간'}
@@ -292,7 +292,7 @@ export const SpotDcaEquityChart: React.FC<{ cycle: HalvingCycleBacktest }> = ({ 
 
   if (executions.length < 2) {
     return (
-      <div className="h-[270px] flex items-center justify-center text-xs text-slate-500">
+      <div className="h-[270px] flex items-center justify-center text-xs text-neutral-400 dark:text-neutral-500">
         아직 누적 매수 체결 내역이 충분하지 않습니다.
       </div>
     );
@@ -335,12 +335,12 @@ export const SpotDcaEquityChart: React.FC<{ cycle: HalvingCycleBacktest }> = ({ 
           const y = pad.top + plotH - t * plotH;
           return (
             <g key={i}>
-              <line x1={pad.left} y1={y} x2={width - pad.right} y2={y} stroke="#1E293B" strokeWidth={1} />
+              <line x1={pad.left} y1={y} x2={width - pad.right} y2={y} stroke="var(--chart-grid)" strokeWidth={1} />
               <text
                 x={pad.left - 8}
                 y={y + 3.5}
                 textAnchor="end"
-                className="fill-slate-500 text-[10px] font-mono-tabular"
+                className="fill-neutral-500 dark:fill-neutral-400 text-[10px] font-mono-tabular"
               >
                 {formatUsdShort(usdVal)}
               </text>
@@ -348,7 +348,7 @@ export const SpotDcaEquityChart: React.FC<{ cycle: HalvingCycleBacktest }> = ({ 
                 x={width - pad.right + 8}
                 y={y + 3.5}
                 textAnchor="start"
-                className="fill-amber-400/80 text-[10px] font-mono-tabular"
+                className="fill-orange-600 dark:fill-orange-500 text-[10px] font-mono-tabular"
               >
                 {btcVal.toFixed(2)} BTC
               </text>
@@ -356,18 +356,18 @@ export const SpotDcaEquityChart: React.FC<{ cycle: HalvingCycleBacktest }> = ({ 
           );
         })}
 
-        <path d={investedPath} fill="none" stroke="#64748B" strokeWidth={1.5} strokeDasharray="4 3" />
-        <path d={valuePath} fill="none" stroke="#10B981" strokeWidth={1.8} />
-        <path d={btcPath} fill="none" stroke="#F59E0B" strokeWidth={1.5} />
+        <path d={investedPath} fill="none" stroke="var(--chart-axis)" strokeWidth={1.5} strokeDasharray="4 3" />
+        <path d={valuePath} fill="none" stroke="var(--chart-ink)" strokeWidth={1.9} />
+        <path d={btcPath} fill="none" stroke="#EA580C" strokeWidth={1.6} />
 
-        <text x={pad.left} y={height - 8} className="fill-slate-500 text-[10px] font-mono-tabular">
+        <text x={pad.left} y={height - 8} className="fill-neutral-500 dark:fill-neutral-400 text-[10px] font-mono-tabular">
           {executions[0].date} (1일차)
         </text>
         <text
           x={width - pad.right}
           y={height - 8}
           textAnchor="end"
-          className="fill-slate-500 text-[10px] font-mono-tabular"
+          className="fill-neutral-500 dark:fill-neutral-400 text-[10px] font-mono-tabular"
         >
           {executions[executions.length - 1].date} ({executions.length}일차)
         </text>
@@ -379,33 +379,33 @@ export const SpotDcaEquityChart: React.FC<{ cycle: HalvingCycleBacktest }> = ({ 
               y1={pad.top}
               x2={xOf(hoverIdx)}
               y2={pad.top + plotH}
-              stroke="#64748B"
+              stroke="var(--chart-zero)"
               strokeWidth={1}
               strokeDasharray="2 2"
             />
-            <circle cx={xOf(hoverIdx)} cy={yUsd(active.portfolioValueUsd)} r={3.5} fill="#10B981" />
-            <circle cx={xOf(hoverIdx)} cy={yBtc(active.cumulativeBtc)} r={3.5} fill="#F59E0B" />
+            <circle cx={xOf(hoverIdx)} cy={yUsd(active.portfolioValueUsd)} r={3.5} fill="var(--chart-ink)" stroke="var(--chart-dot-stroke)" strokeWidth={1} />
+            <circle cx={xOf(hoverIdx)} cy={yBtc(active.cumulativeBtc)} r={3.5} fill="#EA580C" stroke="var(--chart-dot-stroke)" strokeWidth={1} />
           </g>
         )}
       </svg>
 
-      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 font-mono-tabular px-1">
+      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-neutral-500 dark:text-neutral-400 font-mono-tabular px-1">
         <div className="flex items-center gap-4">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-0.5 w-3 bg-emerald-400 inline-block" /> 평가금액
+            <span className="h-0.5 w-3 bg-neutral-950 dark:bg-neutral-100 inline-block" /> 평가금액
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-0.5 w-3 bg-slate-500 inline-block" /> 누적 투자원금
+            <span className="h-0.5 w-3 bg-neutral-500 dark:bg-neutral-400 inline-block" /> 누적 투자원금
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-0.5 w-3 bg-amber-400 inline-block" /> 누적 보유 BTC
+            <span className="h-0.5 w-3 bg-orange-600 inline-block" /> 누적 보유 BTC
           </span>
         </div>
         {active && (
           <span>
             {active.date} · 투자 {formatUsdExact(active.cumulativeGrossInvestedUsd)} · 평가{' '}
-            <strong className="text-emerald-300">{formatUsdExact(active.portfolioValueUsd)}</strong> ·{' '}
-            <strong className="text-amber-300">{active.cumulativeBtc.toFixed(4)} BTC</strong>
+            <strong className="text-neutral-950 dark:text-neutral-50">{formatUsdExact(active.portfolioValueUsd)}</strong> ·{' '}
+            <strong className="text-orange-600 dark:text-orange-500">{active.cumulativeBtc.toFixed(4)} BTC</strong>
           </span>
         )}
       </div>
@@ -443,7 +443,7 @@ export const PutPayoffCurveChart: React.FC<{ cycle: HalvingCycleBacktest }> = ({
 
   if (curve.length < 2 || putOption.entrySpotUsd === null) {
     return (
-      <div className="h-[270px] flex items-center justify-center text-xs text-slate-500">
+      <div className="h-[270px] flex items-center justify-center text-xs text-neutral-400 dark:text-neutral-500">
         {putOption.statusLabel} — 진입일 데이터가 준비되면 Payoff 곡선이 계산됩니다.
       </div>
     );
@@ -488,12 +488,12 @@ export const PutPayoffCurveChart: React.FC<{ cycle: HalvingCycleBacktest }> = ({
           const y = yOf(tick);
           return (
             <g key={i}>
-              <line x1={pad.left} y1={y} x2={width - pad.right} y2={y} stroke="#1E293B" strokeWidth={1} />
+              <line x1={pad.left} y1={y} x2={width - pad.right} y2={y} stroke="var(--chart-grid)" strokeWidth={1} />
               <text
                 x={pad.left - 8}
                 y={y + 3.5}
                 textAnchor="end"
-                className="fill-slate-500 text-[10px] font-mono-tabular"
+                className="fill-neutral-500 dark:fill-neutral-400 text-[10px] font-mono-tabular"
               >
                 {formatUsdShort(tick)}
               </text>
@@ -503,7 +503,7 @@ export const PutPayoffCurveChart: React.FC<{ cycle: HalvingCycleBacktest }> = ({
 
         {/* Zero P&L Line */}
         {zeroY >= pad.top && zeroY <= pad.top + plotH && (
-          <line x1={pad.left} y1={zeroY} x2={width - pad.right} y2={zeroY} stroke="#475569" strokeWidth={1.2} />
+          <line x1={pad.left} y1={zeroY} x2={width - pad.right} y2={zeroY} stroke="var(--chart-zero)" strokeWidth={1.2} />
         )}
 
         {/* 5 Strike vertical ticks */}
@@ -517,7 +517,7 @@ export const PutPayoffCurveChart: React.FC<{ cycle: HalvingCycleBacktest }> = ({
               y1={pad.top}
               x2={sx}
               y2={pad.top + plotH}
-              stroke="#334155"
+              stroke="var(--border-strong)"
               strokeWidth={1}
               strokeDasharray="2 3"
             />
@@ -530,14 +530,14 @@ export const PutPayoffCurveChart: React.FC<{ cycle: HalvingCycleBacktest }> = ({
           y1={pad.top}
           x2={xOf(putOption.entrySpotUsd)}
           y2={pad.top + plotH}
-          stroke="#F59E0B"
+          stroke="var(--chart-axis)"
           strokeWidth={1.1}
           strokeDasharray="4 3"
         />
         <text
           x={xOf(putOption.entrySpotUsd) + 4}
           y={pad.top + 12}
-          className="fill-amber-400 text-[10px] font-mono-tabular"
+          className="fill-neutral-600 dark:fill-neutral-400 text-[10px] font-mono-tabular"
         >
           진입 S {formatUsdShort(putOption.entrySpotUsd)}
         </text>
@@ -552,21 +552,21 @@ export const PutPayoffCurveChart: React.FC<{ cycle: HalvingCycleBacktest }> = ({
                 y1={pad.top}
                 x2={xOf(putOption.expirySpotUsd)}
                 y2={pad.top + plotH}
-                stroke={putOption.netProfitUsd >= 0 ? '#10B981' : '#F43F5E'}
+                stroke={putOption.netProfitUsd >= 0 ? '#EA580C' : 'var(--chart-ink)'}
                 strokeWidth={1.5}
               />
               <circle
                 cx={xOf(putOption.expirySpotUsd)}
                 cy={yOf(putOption.netProfitUsd)}
                 r={5}
-                fill={putOption.netProfitUsd >= 0 ? '#10B981' : '#F43F5E'}
-                stroke="#090D16"
+                fill={putOption.netProfitUsd >= 0 ? '#EA580C' : 'var(--chart-ink)'}
+                stroke="var(--chart-dot-stroke)"
                 strokeWidth={1.5}
               />
               <text
                 x={Math.min(width - pad.right - 90, xOf(putOption.expirySpotUsd) + 6)}
                 y={pad.top + 25}
-                className="fill-slate-100 text-[10px] font-mono-tabular"
+                className="fill-neutral-950 dark:fill-neutral-50 text-[10px] font-mono-tabular"
               >
                 실제 만기 ST {formatUsdShort(putOption.expirySpotUsd)}
               </text>
@@ -574,16 +574,16 @@ export const PutPayoffCurveChart: React.FC<{ cycle: HalvingCycleBacktest }> = ({
           )}
 
         {/* Payoff Curve Path */}
-        <path d={netPath} fill="none" stroke="#A78BFA" strokeWidth={2} />
+        <path d={netPath} fill="none" stroke="var(--chart-ink)" strokeWidth={2} />
 
-        <text x={pad.left} y={height - 8} className="fill-slate-500 text-[10px] font-mono-tabular">
+        <text x={pad.left} y={height - 8} className="fill-neutral-500 dark:fill-neutral-400 text-[10px] font-mono-tabular">
           {formatUsdShort(minP)}
         </text>
         <text
           x={width - pad.right}
           y={height - 8}
           textAnchor="end"
-          className="fill-slate-500 text-[10px] font-mono-tabular"
+          className="fill-neutral-500 dark:fill-neutral-400 text-[10px] font-mono-tabular"
         >
           {formatUsdShort(maxP)} (만기 BTC 가격 가정)
         </text>
@@ -594,8 +594,8 @@ export const PutPayoffCurveChart: React.FC<{ cycle: HalvingCycleBacktest }> = ({
               cx={xOf(active.btcPriceUsd)}
               cy={yOf(active.netProfitUsd)}
               r={4}
-              fill="#C4B5FD"
-              stroke="#090D16"
+              fill="#EA580C"
+              stroke="var(--chart-dot-stroke)"
               strokeWidth={1.5}
             />
           </g>
@@ -603,12 +603,12 @@ export const PutPayoffCurveChart: React.FC<{ cycle: HalvingCycleBacktest }> = ({
       </svg>
 
       {active && (
-        <div className="mt-1.5 flex flex-wrap items-center justify-between text-[11px] text-slate-400 font-mono-tabular px-1">
+        <div className="mt-1.5 flex flex-wrap items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400 font-mono-tabular px-1">
           <span>
-            가정 만기가 <strong className="text-slate-100">{formatUsdExact(active.btcPriceUsd)}</strong> · 총 페이오프{' '}
-            <strong className="text-slate-200">{formatUsdExact(active.grossPayoffUsd)}</strong>
+            가정 만기가 <strong className="text-neutral-950 dark:text-neutral-50">{formatUsdExact(active.btcPriceUsd)}</strong> · 총 페이오프{' '}
+            <strong className="text-neutral-900 dark:text-neutral-100">{formatUsdExact(active.grossPayoffUsd)}</strong>
           </span>
-          <span className={active.netProfitUsd >= 0 ? 'text-emerald-400' : 'text-rose-400'}>
+          <span className={active.netProfitUsd >= 0 ? 'text-orange-600 dark:text-orange-500 font-medium' : 'text-neutral-950 dark:text-neutral-100 font-medium'}>
             순손익 {active.netProfitUsd >= 0 ? '+' : ''}
             {formatUsdExact(active.netProfitUsd)}
           </span>
@@ -627,7 +627,7 @@ export const PutStrikeBarsChart: React.FC<{ cycle: HalvingCycleBacktest }> = ({ 
 
   if (strikes.length === 0) {
     return (
-      <div className="h-[270px] flex items-center justify-center text-xs text-slate-500">
+      <div className="h-[270px] flex items-center justify-center text-xs text-neutral-400 dark:text-neutral-500">
         {putOption.statusLabel}
       </div>
     );
@@ -647,17 +647,17 @@ export const PutStrikeBarsChart: React.FC<{ cycle: HalvingCycleBacktest }> = ({ 
         return (
           <div key={s.strikeIndex} className="space-y-1">
             <div className="flex items-center justify-between text-xs font-mono-tabular">
-              <span className="text-slate-200 font-medium">
+              <span className="text-neutral-950 dark:text-neutral-50 font-medium">
                 {s.label}{' '}
-                <span className="text-slate-500">({formatUsdExact(s.strikePriceUsd)})</span>
+                <span className="text-neutral-500 dark:text-neutral-400">({formatUsdExact(s.strikePriceUsd)})</span>
               </span>
-              <span className="text-slate-400">
+              <span className="text-neutral-500 dark:text-neutral-400">
                 프리미엄 {formatUsdExact(s.premiumUsd)}
                 {s.expiryPayoffUsd !== null && (
                   <>
                     {' '}
                     · 페이오프{' '}
-                    <strong className={s.expiryPayoffUsd > s.premiumUsd ? 'text-emerald-400' : 'text-slate-200'}>
+                    <strong className={s.expiryPayoffUsd > s.premiumUsd ? 'text-orange-600 dark:text-orange-500' : 'text-neutral-950 dark:text-neutral-100'}>
                       {formatUsdExact(s.expiryPayoffUsd)}
                     </strong>
                   </>
@@ -665,25 +665,25 @@ export const PutStrikeBarsChart: React.FC<{ cycle: HalvingCycleBacktest }> = ({ 
               </span>
             </div>
             <div className="space-y-1">
-              <div className="h-2 w-full rounded bg-slate-800/80 overflow-hidden">
+              <div className="h-2 w-full rounded bg-neutral-100 dark:bg-neutral-800 overflow-hidden">
                 <div
-                  className="h-full bg-amber-500/80 rounded"
+                  className="h-full bg-neutral-400 dark:bg-neutral-500 rounded"
                   style={{ width: `${premW}%` }}
                   title={`프리미엄 ${formatUsdExact(s.premiumUsd)}`}
                 />
               </div>
               {s.expiryPayoffUsd !== null ? (
-                <div className="h-2 w-full rounded bg-slate-800/80 overflow-hidden">
+                <div className="h-2 w-full rounded bg-neutral-100 dark:bg-neutral-800 overflow-hidden">
                   <div
                     className={`h-full rounded ${
-                      s.expiryPayoffUsd >= s.premiumUsd ? 'bg-emerald-500' : 'bg-violet-400'
+                      s.expiryPayoffUsd >= s.premiumUsd ? 'bg-orange-600' : 'bg-neutral-900 dark:bg-neutral-200'
                     }`}
                     style={{ width: `${payW}%` }}
                     title={`만기 페이오프 ${formatUsdExact(s.expiryPayoffUsd)}`}
                   />
                 </div>
               ) : (
-                <div className="text-[10px] text-slate-500 font-mono-tabular">
+                <div className="text-[10px] text-neutral-400 dark:text-neutral-500 font-mono-tabular">
                   {putOption.statusLabel} (만기 페이오프 미확정)
                 </div>
               )}
@@ -691,15 +691,15 @@ export const PutStrikeBarsChart: React.FC<{ cycle: HalvingCycleBacktest }> = ({ 
           </div>
         );
       })}
-      <div className="pt-2 flex items-center gap-5 text-[11px] text-slate-400">
+      <div className="pt-2 flex items-center gap-5 text-[11px] text-neutral-500 dark:text-neutral-400">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2.5 rounded-sm bg-amber-500/80 inline-block" /> 지급 프리미엄
+          <span className="h-2 w-2.5 rounded-sm bg-neutral-400 dark:bg-neutral-500 inline-block" /> 지급 프리미엄
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2.5 rounded-sm bg-emerald-500 inline-block" /> 만기 페이오프 (수익)
+          <span className="h-2 w-2.5 rounded-sm bg-orange-600 inline-block" /> 만기 페이오프 (수익)
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2.5 rounded-sm bg-violet-400 inline-block" /> 만기 페이오프 (부분 회수)
+          <span className="h-2 w-2.5 rounded-sm bg-neutral-900 dark:bg-neutral-200 inline-block" /> 만기 페이오프 (부분 회수)
         </span>
       </div>
     </div>
@@ -748,12 +748,12 @@ export const IntegratedCycleComparisonChart: React.FC<{
           const y = yOf(t);
           return (
             <g key={i}>
-              <line x1={pad.left} y1={y} x2={width - pad.right} y2={y} stroke="#1E293B" strokeWidth={1} />
+              <line x1={pad.left} y1={y} x2={width - pad.right} y2={y} stroke="var(--chart-grid)" strokeWidth={1} />
               <text
                 x={pad.left - 8}
                 y={y + 3.5}
                 textAnchor="end"
-                className="fill-slate-500 text-[10px] font-mono-tabular"
+                className="fill-neutral-500 dark:fill-neutral-400 text-[10px] font-mono-tabular"
               >
                 {formatUsdShort(t)}
               </text>
@@ -761,7 +761,7 @@ export const IntegratedCycleComparisonChart: React.FC<{
           );
         })}
 
-        <line x1={pad.left} y1={zeroY} x2={width - pad.right} y2={zeroY} stroke="#475569" strokeWidth={1.2} />
+        <line x1={pad.left} y1={zeroY} x2={width - pad.right} y2={zeroY} stroke="var(--chart-zero)" strokeWidth={1.2} />
 
         {cycles.map((c, idx) => {
           const cx = pad.left + groupW * idx + groupW / 2;
@@ -769,19 +769,19 @@ export const IntegratedCycleComparisonChart: React.FC<{
             {
               label: '현물',
               val: c.integrated.spotNetProfitUsd,
-              color: '#38BDF8',
+              color: 'var(--chart-ink)',
               x: cx - barW * 1.6,
             },
             {
               label: '풋옵션',
               val: c.integrated.optionNetProfitUsd,
-              color: '#A78BFA',
+              color: 'var(--chart-zero)',
               x: cx - barW * 0.5,
             },
             {
               label: '통합',
               val: c.integrated.combinedNetProfitUsd,
-              color: '#10B981',
+              color: '#EA580C',
               x: cx + barW * 0.6,
             },
           ];
@@ -796,7 +796,7 @@ export const IntegratedCycleComparisonChart: React.FC<{
                       x={b.x + barW / 2}
                       y={zeroY - 6}
                       textAnchor="middle"
-                      className="fill-slate-500 text-[9px] font-mono-tabular"
+                      className="fill-neutral-400 dark:fill-neutral-500 text-[9px] font-mono-tabular"
                     >
                       미확정
                     </text>
@@ -806,12 +806,12 @@ export const IntegratedCycleComparisonChart: React.FC<{
                 const h = Math.max(2, Math.abs(yOf(b.val) - zeroY));
                 return (
                   <g key={b.label}>
-                    <rect x={b.x} y={topY} width={barW} height={h} rx={2} fill={b.color} fillOpacity={0.85} />
+                    <rect x={b.x} y={topY} width={barW} height={h} rx={2} fill={b.color} fillOpacity={0.88} />
                     <text
                       x={b.x + barW / 2}
                       y={b.val >= 0 ? topY - 5 : topY + h + 11}
                       textAnchor="middle"
-                      className="fill-slate-300 text-[9px] font-mono-tabular"
+                      className="fill-neutral-700 dark:fill-neutral-300 text-[9px] font-mono-tabular"
                     >
                       {formatUsdShort(b.val)}
                     </text>
@@ -823,7 +823,7 @@ export const IntegratedCycleComparisonChart: React.FC<{
                 x={cx}
                 y={height - 10}
                 textAnchor="middle"
-                className="fill-slate-300 text-[11px] font-medium"
+                className="fill-neutral-800 dark:fill-neutral-200 text-[11px] font-medium"
               >
                 {c.schedule.cycleLabel}
               </text>
@@ -831,15 +831,15 @@ export const IntegratedCycleComparisonChart: React.FC<{
           );
         })}
       </svg>
-      <div className="mt-1.5 flex flex-wrap items-center gap-5 text-[11px] text-slate-400 px-1">
+      <div className="mt-1.5 flex flex-wrap items-center gap-5 text-[11px] text-neutral-500 dark:text-neutral-400 px-1">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-sky-400 inline-block" /> 전략 1: 현물 적립식 순손익
+          <span className="h-2.5 w-2.5 rounded-sm bg-neutral-950 dark:bg-neutral-100 inline-block" /> 전략 1: 현물 적립식 순손익
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-violet-400 inline-block" /> 전략 2: 5-행사가 풋옵션 만기 순손익
+          <span className="h-2.5 w-2.5 rounded-sm bg-neutral-400 dark:bg-neutral-500 inline-block" /> 전략 2: 5-행사가 풋옵션 만기 순손익
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-emerald-400 inline-block" /> 통합 포트폴리오 순손익 (사후 정규화 수량 Q)
+          <span className="h-2.5 w-2.5 rounded-sm bg-orange-600 inline-block" /> 통합 포트폴리오 순손익 (사후 정규화 수량 Q)
         </span>
       </div>
     </div>

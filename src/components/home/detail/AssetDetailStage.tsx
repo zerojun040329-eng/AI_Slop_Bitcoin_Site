@@ -7,6 +7,7 @@ import type {
   MarketNetworkOverviewResponse,
 } from '../../../types/marketNetwork';
 import { buildPendingDetailPayload } from './pendingDetailPayloads';
+import { ThemeToggleButton } from '../../layout/ThemeToggleButton';
 
 const QQQDetailView = lazy(() =>
   import('./QQQDetailView').then((m) => ({ default: m.QQQDetailView })),
@@ -127,7 +128,7 @@ export const AssetDetailStage: React.FC<AssetDetailStageProps> = ({
     >
       {/* Top Bar: Back/Close + Title + Refresh */}
       <div
-        className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#F2F5F7]/12 transition-all duration-300"
+        className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-neutral-200 dark:border-neutral-800 transition-all duration-300"
         style={{
           opacity: isEnteringMorph || isExitingMorph ? 0 : 1,
           transform: isEnteringMorph ? 'translate3d(0, -6px, 0)' : 'translate3d(0, 0, 0)',
@@ -138,23 +139,23 @@ export const AssetDetailStage: React.FC<AssetDetailStageProps> = ({
             type="button"
             onClick={onClose}
             aria-label="글로벌 네트워크로 돌아가기"
-            className="mt-0.5 inline-flex items-center gap-1.5 rounded border border-[#F2F5F7]/20 bg-[#080E1A]/90 px-2.5 py-1.5 text-xs font-medium text-[#F2F5F7]/85 hover:border-[#F2F5F7]/45 hover:text-[#F2F5F7] transition-colors shrink-0 cursor-pointer focus:outline-none"
+            className="mt-0.5 inline-flex items-center gap-1.5 rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-2.5 py-1.5 text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-600 hover:text-neutral-950 dark:hover:text-neutral-50 transition-colors shrink-0 cursor-pointer focus:outline-none"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>네트워크로</span>
           </button>
 
           <div className="min-w-0">
-            <h2 className="text-base sm:text-lg font-semibold text-[#F2F5F7] tracking-tight truncate">
+            <h2 className="text-base sm:text-lg font-semibold text-neutral-950 dark:text-neutral-50 tracking-tight truncate">
               {headerMeta.title}
             </h2>
-            <p className="text-xs text-[#F2F5F7]/60 mt-0.5 truncate">{headerMeta.subtitle}</p>
+            <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5 truncate">{headerMeta.subtitle}</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           {data?.fetchedAtIso && (
-            <span className="hidden sm:inline font-mono-tabular text-[11px] text-[#F2F5F7]/45">
+            <span className="hidden sm:inline font-mono-tabular text-[11px] text-neutral-400 dark:text-neutral-500">
               {data.fetchedAtIso.replace('T', ' ').slice(0, 16)} UTC
             </span>
           )}
@@ -162,16 +163,17 @@ export const AssetDetailStage: React.FC<AssetDetailStageProps> = ({
             type="button"
             onClick={onRefresh}
             disabled={loading || refreshing}
-            className="inline-flex items-center gap-1.5 rounded border border-[#F2F5F7]/15 bg-[#080E1A]/85 px-2.5 py-1.5 text-xs font-medium text-[#F2F5F7]/80 hover:border-[#F2F5F7]/35 hover:text-[#F2F5F7] disabled:opacity-45 cursor-pointer transition-colors focus:outline-none"
+            className="inline-flex items-center gap-1.5 rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-2.5 py-1.5 text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-600 hover:text-neutral-950 dark:hover:text-neutral-50 disabled:opacity-45 cursor-pointer transition-colors focus:outline-none"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             <span>새로고침</span>
           </button>
+          <ThemeToggleButton />
           <button
             type="button"
             onClick={onClose}
             aria-label="상세 탐색 닫기"
-            className="h-7 w-7 rounded border border-[#F2F5F7]/15 bg-[#080E1A]/85 flex items-center justify-center text-[#F2F5F7]/65 hover:text-[#F2F5F7] hover:border-[#F2F5F7]/35 cursor-pointer transition-colors focus:outline-none"
+            className="h-7 w-7 rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 flex items-center justify-center text-neutral-500 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-neutral-50 hover:border-neutral-400 dark:hover:border-neutral-600 cursor-pointer transition-colors focus:outline-none"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -196,16 +198,16 @@ export const AssetDetailStage: React.FC<AssetDetailStageProps> = ({
 
         {isEnteringMorph ? null : error && !data ? (
           <div className="flex flex-col items-center justify-center min-h-[340px] text-center space-y-3 max-w-md">
-            <AlertTriangle className="h-6 w-6 text-[#FF7185]" />
-            <div className="text-sm font-medium text-[#FF7185]">
+            <AlertTriangle className="h-6 w-6 text-orange-600" />
+            <div className="text-sm font-medium text-neutral-950 dark:text-neutral-50">
               {assetId} 상세 데이터를 불러오지 못했습니다
             </div>
-            <div className="text-xs font-mono-tabular text-[#F2F5F7]/60">{error}</div>
+            <div className="text-xs font-mono-tabular text-neutral-500 dark:text-neutral-400">{error}</div>
             <div className="flex items-center gap-2 pt-1">
               <button
                 type="button"
                 onClick={onRetry}
-                className="inline-flex items-center gap-1.5 rounded border border-[#F2F5F7]/25 bg-[#080E1A] px-3 py-1.5 text-xs font-medium text-[#F2F5F7] hover:border-[#F2F5F7]/45 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3 py-1.5 text-xs font-medium text-neutral-900 dark:text-neutral-100 hover:bg-neutral-50 dark:hover:bg-neutral-800 cursor-pointer"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 <span>다시 시도</span>
@@ -213,7 +215,7 @@ export const AssetDetailStage: React.FC<AssetDetailStageProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded border border-[#F2F5F7]/15 px-3 py-1.5 text-xs text-[#F2F5F7]/75 hover:text-[#F2F5F7] cursor-pointer"
+                className="rounded border border-neutral-200 dark:border-neutral-800 px-3 py-1.5 text-xs text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-neutral-50 cursor-pointer"
               >
                 돌아가기
               </button>

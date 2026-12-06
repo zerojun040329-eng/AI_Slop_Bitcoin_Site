@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import type { QqqDetailPayload, QqqTechConstituent } from '../../../types/marketNetwork';
+import { useTheme } from '../../../context/ThemeContext';
 import {
   HOME_FUI_COLORS,
   getPolarityColor,
@@ -157,6 +158,7 @@ export const QQQDetailView: React.FC<QQQDetailViewProps> = ({
   animateReveal = true,
   isPending = false,
 }) => {
+  const { isDark } = useTheme();
   const [hoveredSymbol, setHoveredSymbol] = useState<string | null>(null);
   const bubbles = useMemo(() => packTechBubbles(data.constituents), [data.constituents]);
 
@@ -191,10 +193,16 @@ export const QQQDetailView: React.FC<QQQDetailViewProps> = ({
         >
           <defs>
             <filter id="qqq-glow-positive" x="-30%" y="-30%" width="160%" height="160%">
-              <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor={HOME_FUI_COLORS.cyan} floodOpacity="0.28" />
+              <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="#EA580C" floodOpacity="0.28" />
             </filter>
             <filter id="qqq-glow-negative" x="-30%" y="-30%" width="160%" height="160%">
-              <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor={HOME_FUI_COLORS.coral} floodOpacity="0.28" />
+              <feDropShadow
+                dx="0"
+                dy="0"
+                stdDeviation="4"
+                floodColor={getPolarityColor('negative', isDark)}
+                floodOpacity="0.28"
+              />
             </filter>
           </defs>
 
@@ -208,7 +216,7 @@ export const QQQDetailView: React.FC<QQQDetailViewProps> = ({
               cx={CENTER_X}
               cy={CENTER_Y}
               r={OUTER_R}
-              fill="rgba(8, 14, 26, 0.55)"
+              fill={isDark ? 'rgba(23, 23, 23, 0.72)' : 'rgba(250, 250, 250, 0.9)'}
               stroke={HOME_FUI_COLORS.white}
               strokeOpacity={0.22}
               strokeWidth={1.25}
@@ -240,7 +248,7 @@ export const QQQDetailView: React.FC<QQQDetailViewProps> = ({
           {/* Top 10 floating tech bubbles */}
           {bubbles.map(({ item, x, y, r }) => {
             const polarity = getValuePolarity(item.changePct);
-            const accent = getPolarityColor(polarity);
+            const accent = getPolarityColor(polarity, isDark);
             const isHovered = hoveredSymbol === item.symbol;
             const dimmed = hoveredSymbol !== null && !isHovered;
 
@@ -274,8 +282,8 @@ export const QQQDetailView: React.FC<QQQDetailViewProps> = ({
                     cx={x}
                     cy={y}
                     r={r}
-                    fill={isHovered ? '#0E1729' : '#080E1A'}
-                    stroke={rgbaFromPolarity(polarity, isPending ? 0.24 : isHovered ? 0.92 : 0.48)}
+                    fill={isHovered ? HOME_FUI_COLORS.bgSelected : HOME_FUI_COLORS.bgSurface}
+                    stroke={rgbaFromPolarity(polarity, isPending ? 0.24 : isHovered ? 0.92 : 0.48, isDark)}
                     strokeWidth={isHovered ? 1.8 : 1.15}
                   />
                   <g
@@ -327,31 +335,31 @@ export const QQQDetailView: React.FC<QQQDetailViewProps> = ({
 
       {/* Right clean tabular telemetry readout (no heavy card boxes) */}
       <aside
-        className={`w-full lg:w-[320px] shrink-0 space-y-4 border-t lg:border-t-0 lg:border-l border-[#F2F5F7]/12 pt-4 lg:pt-0 lg:pl-5 text-xs ${
+        className={`w-full lg:w-[320px] shrink-0 space-y-4 border-t lg:border-t-0 lg:border-l border-neutral-200 dark:border-neutral-800 pt-4 lg:pt-0 lg:pl-5 text-xs ${
           animateReveal ? 'detail-reveal-fade' : ''
         }`}
         style={revealStyle(animateReveal, 420, 360)}
       >
         {activeItem && (
-          <div className="space-y-2 pb-3 border-b border-[#F2F5F7]/12">
-            <div className="flex items-center justify-between text-[11px] text-[#F2F5F7]/55">
+          <div className="space-y-2 pb-3 border-b border-neutral-200 dark:border-neutral-800">
+            <div className="flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400">
               <span>#{activeItem.rank} · {activeItem.industry}</span>
               <span className="font-mono-tabular">
                 비중 {isPending ? '—' : `${activeItem.weightInTop10Pct.toFixed(1)}%`}
               </span>
             </div>
             <div className="flex items-baseline justify-between gap-2">
-              <div className="font-semibold text-sm text-[#F2F5F7] truncate">
+              <div className="font-semibold text-sm text-neutral-950 dark:text-neutral-50 truncate">
                 {activeItem.name ? `${activeItem.symbol} · ${activeItem.name}` : activeItem.symbol}
               </div>
               <span
                 className="font-mono-tabular font-semibold shrink-0"
-                style={{ color: getPolarityColor(getValuePolarity(activeItem.changePct)) }}
+                style={{ color: getPolarityColor(getValuePolarity(activeItem.changePct), isDark) }}
               >
                 {formatPct(activeItem.changePct, isPending)}
               </span>
             </div>
-            <div className="flex justify-between text-[11px] font-mono-tabular text-[#F2F5F7]/75">
+            <div className="flex justify-between text-[11px] font-mono-tabular text-neutral-700 dark:text-neutral-300">
               <span>주가 {formatPrice(activeItem.priceUsd, isPending)}</span>
               <span>시총 {isPending ? '—' : formatMarketCap(activeItem.marketCapUsd)}</span>
             </div>
@@ -359,10 +367,10 @@ export const QQQDetailView: React.FC<QQQDetailViewProps> = ({
         )}
 
         <div className="space-y-1.5">
-          <div className="text-[11px] text-[#F2F5F7]/55 font-medium">Top 10 기술주 시가총액 순위</div>
-          <div className="divide-y divide-[#F2F5F7]/8">
+          <div className="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">Top 10 기술주 시가총액 순위</div>
+          <div className="divide-y divide-neutral-100 dark:divide-neutral-800/80">
             {data.constituents.map((c) => {
-              const color = getPolarityColor(getValuePolarity(c.changePct));
+              const color = getPolarityColor(getValuePolarity(c.changePct), isDark);
               const isActive = !isPending && activeItem?.symbol === c.symbol;
               return (
                 <div
@@ -370,18 +378,18 @@ export const QQQDetailView: React.FC<QQQDetailViewProps> = ({
                   onMouseEnter={() => !isPending && setHoveredSymbol(c.symbol)}
                   onMouseLeave={() => setHoveredSymbol(null)}
                   className={`py-1.5 px-1.5 flex items-center justify-between gap-2 rounded-sm transition-colors ${
-                    isActive ? 'bg-[#F2F5F7]/8' : ''
+                    isActive ? 'bg-orange-50 dark:bg-orange-950/40' : ''
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-4 font-mono-tabular text-[10px] text-[#F2F5F7]/45">
+                    <span className="w-4 font-mono-tabular text-[10px] text-neutral-400 dark:text-neutral-500">
                       {c.rank}
                     </span>
-                    <span className="font-semibold text-[#F2F5F7]">{c.symbol}</span>
-                    <span className="text-[#F2F5F7]/50 truncate text-[11px]">{c.name}</span>
+                    <span className="font-semibold text-neutral-950 dark:text-neutral-50">{c.symbol}</span>
+                    <span className="text-neutral-500 dark:text-neutral-400 truncate text-[11px]">{c.name}</span>
                   </div>
                   <div className="flex items-center gap-2.5 shrink-0 font-mono-tabular text-[11px]">
-                    <span className="text-[#F2F5F7]/70">
+                    <span className="text-neutral-700 dark:text-neutral-300">
                       {isPending ? '—' : formatMarketCap(c.marketCapUsd)}
                     </span>
                     <span className="w-14 text-right font-medium" style={{ color }}>
@@ -394,11 +402,11 @@ export const QQQDetailView: React.FC<QQQDetailViewProps> = ({
           </div>
         </div>
 
-        <div className="pt-2 border-t border-[#F2F5F7]/12 space-y-1 text-[11px] text-[#F2F5F7]/55">
-          <div>시가총액 기준일: <span className="font-mono-tabular text-[#F2F5F7]/80">{data.marketCapReferenceDate ?? (isPending ? '—' : 'N/A')}</span></div>
+        <div className="pt-2 border-t border-neutral-200 dark:border-neutral-800 space-y-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+          <div>시가총액 기준일: <span className="font-mono-tabular text-neutral-800 dark:text-neutral-200">{data.marketCapReferenceDate ?? (isPending ? '—' : 'N/A')}</span></div>
           <div>출처: {data.sourceLabel}</div>
           {data.methodologyNote && (
-            <p className="leading-relaxed text-[#F2F5F7]/50 pt-1">{data.methodologyNote}</p>
+            <p className="leading-relaxed text-neutral-500 dark:text-neutral-400 pt-1">{data.methodologyNote}</p>
           )}
         </div>
       </aside>

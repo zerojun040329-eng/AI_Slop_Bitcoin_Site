@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import type { SpyDetailPayload, SpySectorSatellite } from '../../../types/marketNetwork';
+import { useTheme } from '../../../context/ThemeContext';
 import {
   HOME_FUI_COLORS,
   getPolarityColor,
@@ -50,6 +51,7 @@ export const SPYDetailView: React.FC<SPYDetailViewProps> = ({
   animateReveal = true,
   isPending = false,
 }) => {
+  const { isDark } = useTheme();
   const [hoveredSector, setHoveredSector] = useState<string | null>(null);
 
   const techSector =
@@ -63,7 +65,7 @@ export const SPYDetailView: React.FC<SPYDetailViewProps> = ({
     data.sectors.find((s) => s.sectorKey === hoveredSector) ?? techSector ?? data.sectors[0] ?? null;
 
   const centerPolarity = getValuePolarity(techSector?.changePct);
-  const centerColor = getPolarityColor(centerPolarity);
+  const centerColor = getPolarityColor(centerPolarity, isDark);
 
   return (
     <div className="w-full flex flex-col lg:flex-row items-center gap-6">
@@ -84,7 +86,7 @@ export const SPYDetailView: React.FC<SPYDetailViewProps> = ({
               cx={CX}
               cy={CY}
               r={OUTER_RING_R}
-              fill="rgba(8, 14, 26, 0.45)"
+              fill={isDark ? 'rgba(23, 23, 23, 0.72)' : 'rgba(250, 250, 250, 0.9)'}
               stroke={HOME_FUI_COLORS.white}
               strokeOpacity={0.18}
               strokeWidth={1.1}
@@ -118,7 +120,7 @@ export const SPYDetailView: React.FC<SPYDetailViewProps> = ({
             const r = satelliteRadius(sector.spyWeightPct, maxWeight);
 
             const polarity = getValuePolarity(sector.changePct);
-            const strokeColor = getPolarityColor(polarity);
+            const strokeColor = getPolarityColor(polarity, isDark);
             const isHovered = hoveredSector === sector.sectorKey;
             const isCenterHovered = techSector !== null && hoveredSector === techSector.sectorKey;
             const dimmed = hoveredSector !== null && !isHovered && !isCenterHovered;
@@ -161,8 +163,8 @@ export const SPYDetailView: React.FC<SPYDetailViewProps> = ({
                     cx={sx}
                     cy={sy}
                     r={r}
-                    fill={isHovered ? '#0E1729' : '#080E1A'}
-                    stroke={rgbaFromPolarity(polarity, isPending ? 0.24 : isHovered ? 0.92 : 0.45)}
+                    fill={isHovered ? HOME_FUI_COLORS.bgSelected : HOME_FUI_COLORS.bgSurface}
+                    stroke={rgbaFromPolarity(polarity, isPending ? 0.24 : isHovered ? 0.92 : 0.45, isDark)}
                     strokeWidth={isHovered ? 1.75 : 1.1}
                   />
                   <g
@@ -226,10 +228,15 @@ export const SPYDetailView: React.FC<SPYDetailViewProps> = ({
                 cx={CX}
                 cy={CY}
                 r={62}
-                fill={hoveredSector === techSector.sectorKey ? '#0E1729' : '#091120'}
+                fill={
+                  hoveredSector === techSector.sectorKey
+                    ? HOME_FUI_COLORS.bgSelected
+                    : HOME_FUI_COLORS.bgSurface
+                }
                 stroke={rgbaFromPolarity(
                   centerPolarity,
                   isPending ? 0.42 : hoveredSector === techSector.sectorKey ? 0.95 : 0.72,
+                  isDark,
                 )}
                 strokeWidth={hoveredSector === techSector.sectorKey ? 2 : 1.6}
               />
@@ -275,39 +282,39 @@ export const SPYDetailView: React.FC<SPYDetailViewProps> = ({
 
       {/* Right Sector Breakdown Readout */}
       <aside
-        className={`w-full lg:w-[330px] shrink-0 space-y-4 border-t lg:border-t-0 lg:border-l border-[#F2F5F7]/12 pt-4 lg:pt-0 lg:pl-5 text-xs ${
+        className={`w-full lg:w-[330px] shrink-0 space-y-4 border-t lg:border-t-0 lg:border-l border-neutral-200 dark:border-neutral-800 pt-4 lg:pt-0 lg:pl-5 text-xs ${
           animateReveal ? 'detail-reveal-fade' : ''
         }`}
         style={revealStyle(animateReveal, 480, 360)}
       >
         {activeSector && (
-          <div className="space-y-1.5 pb-3 border-b border-[#F2F5F7]/12">
-            <div className="flex items-center justify-between text-[11px] text-[#F2F5F7]/55">
+          <div className="space-y-1.5 pb-3 border-b border-neutral-200 dark:border-neutral-800">
+            <div className="flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400">
               <span>{activeSector.etfSymbol} · {isPending ? '—' : `${activeSector.constituentCount}종목`}</span>
               <span className="font-mono-tabular">
                 SPY 비중 {isPending ? '—' : `${activeSector.spyWeightPct.toFixed(2)}%`}
               </span>
             </div>
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-sm font-semibold text-[#F2F5F7]">{activeSector.labelKo}</span>
+              <span className="text-sm font-semibold text-neutral-950 dark:text-neutral-50">{activeSector.labelKo}</span>
               <span
                 className="font-mono-tabular font-semibold"
-                style={{ color: getPolarityColor(getValuePolarity(activeSector.changePct)) }}
+                style={{ color: getPolarityColor(getValuePolarity(activeSector.changePct), isDark) }}
               >
                 {formatPct(activeSector.changePct, isPending)}
               </span>
             </div>
-            <div className="text-[11px] font-mono-tabular text-[#F2F5F7]/70">
+            <div className="text-[11px] font-mono-tabular text-neutral-600 dark:text-neutral-400">
               섹터 합산 시가총액 {formatMarketCap(activeSector.sectorMarketCapUsd)}
             </div>
           </div>
         )}
 
         <div className="space-y-1">
-          <div className="text-[11px] text-[#F2F5F7]/55 font-medium mb-1">S&P 500 섹터별 비중 · 등락률</div>
-          <div className="divide-y divide-[#F2F5F7]/8">
+          <div className="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium mb-1">S&P 500 섹터별 비중 · 등락률</div>
+          <div className="divide-y divide-neutral-100 dark:divide-neutral-800/80">
             {data.sectors.map((s) => {
-              const color = getPolarityColor(getValuePolarity(s.changePct));
+              const color = getPolarityColor(getValuePolarity(s.changePct), isDark);
               const active = activeSector?.sectorKey === s.sectorKey;
               return (
                 <div
@@ -315,17 +322,17 @@ export const SPYDetailView: React.FC<SPYDetailViewProps> = ({
                   onMouseEnter={() => setHoveredSector(s.sectorKey)}
                   onMouseLeave={() => setHoveredSector(null)}
                   className={`py-1.5 px-1.5 flex items-center justify-between gap-2 rounded-sm transition-colors ${
-                    active ? 'bg-[#F2F5F7]/8' : ''
+                    active ? 'bg-orange-50 dark:bg-orange-950/40' : ''
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="font-mono-tabular text-[11px] font-semibold text-[#F2F5F7] w-10">
+                    <span className="font-mono-tabular text-[11px] font-semibold text-neutral-950 dark:text-neutral-50 w-10">
                       {s.etfSymbol}
                     </span>
-                    <span className="text-[#F2F5F7]/75 truncate text-[11px]">{s.labelKo}</span>
+                    <span className="text-neutral-700 dark:text-neutral-300 truncate text-[11px]">{s.labelKo}</span>
                   </div>
                   <div className="flex items-center gap-3 shrink-0 font-mono-tabular text-[11px]">
-                    <span className="text-[#F2F5F7]/65">
+                    <span className="text-neutral-600 dark:text-neutral-400">
                       {isPending ? '—' : `${s.spyWeightPct.toFixed(1)}%`}
                     </span>
                     <span className="w-14 text-right font-medium" style={{ color }}>
@@ -338,11 +345,11 @@ export const SPYDetailView: React.FC<SPYDetailViewProps> = ({
           </div>
         </div>
 
-        <div className="pt-2 border-t border-[#F2F5F7]/12 space-y-1 text-[11px] text-[#F2F5F7]/55">
-          <div>보유비중 기준일: <span className="font-mono-tabular text-[#F2F5F7]/80">{data.holdingsReferenceDate ?? (isPending ? '—' : 'N/A')}</span></div>
+        <div className="pt-2 border-t border-neutral-200 dark:border-neutral-800 space-y-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+          <div>보유비중 기준일: <span className="font-mono-tabular text-neutral-800 dark:text-neutral-200">{data.holdingsReferenceDate ?? (isPending ? '—' : 'N/A')}</span></div>
           <div>출처: {data.sourceLabel}</div>
           {data.methodologyNote && (
-            <p className="leading-relaxed text-[#F2F5F7]/50 pt-1">{data.methodologyNote}</p>
+            <p className="leading-relaxed text-neutral-500 dark:text-neutral-400 pt-1">{data.methodologyNote}</p>
           )}
         </div>
       </aside>

@@ -14,6 +14,8 @@ import {
   formatUsd,
   formatUsdMillions,
 } from '../utils/analytics';
+import { useTheme } from '../context/ThemeContext';
+import { ThemeToggleButton } from './layout/ThemeToggleButton';
 
 interface UnifiedDerivativesChartProps {
   snapshot: MarketSnapshot;
@@ -65,6 +67,7 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
   onRefresh,
   isRefreshing = false,
 }) => {
+  const { isDark } = useTheme();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
 
@@ -576,50 +579,50 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
   return (
     <section
       id="unified-chart"
-      className="w-full border-b border-slate-800/80 bg-[#090D16]"
+      className="w-full border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950"
       aria-label="비트코인 통합 파생상품 분석 차트"
     >
       {/* Top Integrated Workspace Control Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/80 bg-[#0C121E] px-5 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/60 px-5 py-3">
         {/* Left: Core Price & Max Pain Comparison Telemetry */}
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <div className="flex items-baseline gap-2.5">
-            <span className="text-xs font-medium text-slate-400">BTC/USD 현물 기준가</span>
-            <span className="font-mono-tabular text-xl font-semibold tracking-tight text-slate-50">
+            <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">BTC/USD 현물 기준가</span>
+            <span className="font-mono-tabular text-xl font-semibold tracking-tight text-neutral-950 dark:text-neutral-50">
               {formatUsd(snapshot.currentPrice, 0)}
             </span>
             <span
               className={`font-mono-tabular text-xs font-medium ${
-                change30dPct >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                change30dPct >= 0 ? 'text-orange-600 dark:text-orange-500' : 'text-neutral-600 dark:text-neutral-400'
               }`}
             >
               30D {formatSignedUsd(change30dUsd, 0)} ({formatPercent(change30dPct, 2, true)})
             </span>
           </div>
 
-          <span className="hidden h-4 w-px bg-slate-800 sm:inline-block" aria-hidden="true" />
+          <span className="hidden h-4 w-px bg-neutral-200 dark:bg-neutral-800 sm:inline-block" aria-hidden="true" />
 
           <div className="flex items-baseline gap-2">
-            <span className="text-xs font-medium text-amber-400/90">OI Max Pain</span>
-            <span className="font-mono-tabular text-sm font-semibold text-amber-300">
+            <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">OI Max Pain</span>
+            <span className="font-mono-tabular text-sm font-semibold text-neutral-950 dark:text-neutral-50">
               {formatUsd(maxPain.maxPainPrice, 0)}
             </span>
-            <span className="font-mono-tabular text-xs text-slate-400">
+            <span className="font-mono-tabular text-xs text-neutral-500 dark:text-neutral-400">
               (현재가 대비 {formatSignedUsd(maxPain.diffFromSpotUsd, 0)} /{' '}
               {formatPercent(maxPain.diffFromSpotPct, 2, true)})
             </span>
           </div>
 
-          <span className="hidden h-4 w-px bg-slate-800 xl:inline-block" aria-hidden="true" />
+          <span className="hidden h-4 w-px bg-neutral-200 dark:bg-neutral-800 xl:inline-block" aria-hidden="true" />
 
-          <div className="flex items-baseline gap-2 text-xs text-slate-400">
+          <div className="flex items-baseline gap-2 text-xs text-neutral-500 dark:text-neutral-400">
             <span>활성 만기</span>
-            <span className="font-mono-tabular font-semibold text-sky-300">
+            <span className="font-mono-tabular font-semibold text-orange-600 dark:text-orange-500">
               {expectedMoves.length}개
             </span>
-            <span className="text-slate-600" aria-hidden="true">·</span>
+            <span className="text-neutral-300 dark:text-neutral-700" aria-hidden="true">·</span>
             <span>총 옵션 OI</span>
-            <span className="font-mono-tabular text-slate-200">
+            <span className="font-mono-tabular font-medium text-neutral-800 dark:text-neutral-200">
               {(maxPain.totalCallOiBtc + maxPain.totalPutOiBtc).toLocaleString(undefined, {
                 maximumFractionDigits: 0,
               })}{' '}
@@ -628,7 +631,7 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
           </div>
         </div>
 
-        {/* Right: 3 Independent Layer Toggles + Zoom/Pan Controls */}
+        {/* Right: 2 Independent Layer Toggles + Zoom/Pan Controls */}
         <div className="flex flex-wrap items-center gap-3">
           {/* Layer Toggles */}
           <div className="flex items-center gap-1.5" role="group" aria-label="파생상품 분석 레이어 표시 설정">
@@ -636,14 +639,14 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
               type="button"
               onClick={() => onToggleLayer('showIV')}
               aria-pressed={visibility.showIV}
-              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 visibility.showIV
-                  ? 'border-sky-500/40 bg-sky-500/12 text-sky-200'
-                  : 'border-slate-800 bg-slate-900/60 text-slate-500 hover:text-slate-300'
+                  ? 'border-orange-300 dark:border-orange-700 bg-orange-50 dark:bg-orange-950/50 text-orange-700 dark:text-orange-400'
+                  : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100'
               }`}
             >
               {visibility.showIV ? (
-                <Eye className="h-3.5 w-3.5 text-sky-400" />
+                <Eye className="h-3.5 w-3.5 text-orange-600 dark:text-orange-500" />
               ) : (
                 <EyeOff className="h-3.5 w-3.5" />
               )}
@@ -654,14 +657,14 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
               type="button"
               onClick={() => onToggleLayer('showMaxPain')}
               aria-pressed={visibility.showMaxPain}
-              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 visibility.showMaxPain
-                  ? 'border-amber-500/40 bg-amber-500/12 text-amber-200'
-                  : 'border-slate-800 bg-slate-900/60 text-slate-500 hover:text-slate-300'
+                  ? 'border-neutral-900 dark:border-neutral-200 bg-neutral-950 dark:bg-neutral-100 text-white dark:text-neutral-950'
+                  : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100'
               }`}
             >
               {visibility.showMaxPain ? (
-                <Eye className="h-3.5 w-3.5 text-amber-400" />
+                <Eye className="h-3.5 w-3.5 text-orange-400 dark:text-orange-600" />
               ) : (
                 <EyeOff className="h-3.5 w-3.5" />
               )}
@@ -669,15 +672,15 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
             </button>
           </div>
 
-          <span className="h-4 w-px bg-slate-800" aria-hidden="true" />
+          <span className="h-4 w-px bg-neutral-200 dark:bg-neutral-800" aria-hidden="true" />
 
           {/* Zoom & Anchor Reset Controls */}
           <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={handleFocusShortTerm}
-              title="단기(7D–90D), Max Pain 괴리, 청산 구간 확대 보기"
-              className="rounded-md border border-slate-800 bg-slate-900/80 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-700 hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              title="단기(7D–90D), Max Pain 괴리 확대 보기"
+              className="rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-2.5 py-1.5 text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:border-neutral-300 dark:hover:border-neutral-700 hover:text-neutral-950 dark:hover:text-neutral-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               중단기 확대
             </button>
@@ -686,7 +689,7 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
               onClick={() => handleZoomStep(1.25)}
               aria-label="차트 확대"
               title="확대 (마우스 휠 위)"
-              className="rounded-md border border-slate-800 bg-slate-900/80 p-1.5 text-slate-300 hover:border-slate-700 hover:text-white transition-colors cursor-pointer"
+              className="rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-1.5 text-neutral-700 dark:text-neutral-300 hover:border-neutral-300 dark:hover:border-neutral-700 hover:text-neutral-950 dark:hover:text-neutral-50 transition-colors cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
             </button>
@@ -695,7 +698,7 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
               onClick={() => handleZoomStep(0.8)}
               aria-label="차트 축소"
               title="축소 (마우스 휠 아래)"
-              className="rounded-md border border-slate-800 bg-slate-900/80 p-1.5 text-slate-300 hover:border-slate-700 hover:text-white transition-colors cursor-pointer"
+              className="rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-1.5 text-neutral-700 dark:text-neutral-300 hover:border-neutral-300 dark:hover:border-neutral-700 hover:text-neutral-950 dark:hover:text-neutral-50 transition-colors cursor-pointer"
             >
               <Minus className="h-3.5 w-3.5" />
             </button>
@@ -704,10 +707,10 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
               onClick={handleResetView}
               disabled={isDefaultView}
               title="현재가 기준점(1/3 가로, 1/2 세로) 복원"
-              className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-1 rounded border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 isDefaultView
-                  ? 'border-slate-800/60 bg-slate-900/40 text-slate-600 cursor-not-allowed'
-                  : 'border-slate-700 bg-slate-800/80 text-slate-200 hover:bg-slate-700 cursor-pointer'
+                  ? 'border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/50 text-neutral-400 dark:text-neutral-600 cursor-not-allowed'
+                  : 'border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 hover:bg-neutral-50 dark:hover:bg-neutral-800 cursor-pointer'
               }`}
             >
               <RotateCcw className="h-3 w-3" />
@@ -719,12 +722,13 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
                 onClick={onRefresh}
                 disabled={isRefreshing}
                 title="Deribit 실시간 데이터 새로고침"
-                className="inline-flex items-center gap-1 rounded-md border border-slate-800 bg-slate-900/80 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-700 hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded border border-neutral-900 dark:border-neutral-200 bg-neutral-950 dark:bg-neutral-100 px-2.5 py-1.5 text-xs font-medium text-white dark:text-neutral-950 hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw className={`h-3 w-3 ${isRefreshing ? 'animate-spin' : ''}`} />
                 <span>새로고침</span>
               </button>
             )}
+            <ThemeToggleButton />
           </div>
         </div>
       </div>
@@ -732,7 +736,7 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
       {/* Main Full-Width Interactive Integrated Chart Canvas */}
       <div
         ref={containerRef}
-        className="relative w-full h-[68vh] min-h-[540px] max-h-[820px] select-none overflow-hidden bg-[#090D16]"
+        className="relative w-full h-[68vh] min-h-[540px] max-h-[820px] select-none overflow-hidden bg-white dark:bg-neutral-950"
       >
         <svg
           ref={svgRef}
@@ -752,19 +756,19 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
             </clipPath>
 
             <linearGradient id="history-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.14" />
-              <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.0" />
+              <stop offset="0%" stopColor="var(--chart-ink)" stopOpacity="0.08" />
+              <stop offset="100%" stopColor="var(--chart-ink)" stopOpacity="0.0" />
             </linearGradient>
 
             <linearGradient id="iv-cone-outer" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.16" />
-              <stop offset="55%" stopColor="#6366F1" stopOpacity="0.11" />
-              <stop offset="100%" stopColor="#6366F1" stopOpacity="0.06" />
+              <stop offset="0%" stopColor="#EA580C" stopOpacity="0.12" />
+              <stop offset="55%" stopColor="#F97316" stopOpacity="0.08" />
+              <stop offset="100%" stopColor="#F97316" stopOpacity="0.04" />
             </linearGradient>
 
             <linearGradient id="iv-cone-inner" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.14" />
-              <stop offset="100%" stopColor="#818CF8" stopOpacity="0.05" />
+              <stop offset="0%" stopColor="#EA580C" stopOpacity="0.12" />
+              <stop offset="100%" stopColor="#F97316" stopOpacity="0.04" />
             </linearGradient>
 
             <pattern
@@ -779,7 +783,7 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
                 y1="0"
                 x2="0"
                 y2="8"
-                stroke="#F59E0B"
+                stroke="var(--chart-axis)"
                 strokeWidth="1"
                 strokeOpacity="0.16"
               />
@@ -792,8 +796,8 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
             y={plotTop}
             width={Math.max(0, Math.min(plotRight, xAnchor) - plotLeft)}
             height={plotH}
-            fill="#0B111E"
-            opacity="0.55"
+            fill="var(--bg-subtle)"
+            opacity="0.95"
           />
 
           {/* Top Zone Labels */}
@@ -801,7 +805,7 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
             <text
               x={plotLeft + 8}
               y={24}
-              fill="#94A3B8"
+              fill="var(--chart-axis)"
               fontSize={11}
               fontWeight={500}
             >
@@ -810,7 +814,7 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
             <text
               x={Math.max(plotLeft + 240, xAnchor + 14)}
               y={24}
-              fill="#94A3B8"
+              fill="var(--chart-axis)"
               fontSize={11}
               fontWeight={500}
             >
@@ -829,10 +833,9 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
                   y1={y}
                   x2={plotRight}
                   y2={y}
-                  stroke="#1E293B"
+                  stroke="var(--chart-grid)"
                   strokeWidth={1}
                   strokeDasharray="2 4"
-                  opacity={0.75}
                 />
               );
             })}
@@ -843,7 +846,7 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
               y1={plotTop}
               x2={xAnchor}
               y2={plotBottom}
-              stroke="#334155"
+              stroke="var(--border-strong)"
               strokeWidth={1}
               strokeDasharray="4 4"
             />
@@ -854,10 +857,10 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
               y1={yAnchor}
               x2={plotRight}
               y2={yAnchor}
-              stroke="#38BDF8"
+              stroke="var(--chart-ink)"
               strokeWidth={1}
               strokeDasharray="3 3"
-              opacity={0.45}
+              opacity={0.3}
             />
 
             {/* === LAYER 1: Option IV & Expected Volatility Cone (Rightwards from xAnchor) === */}
@@ -872,13 +875,13 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
                 <polyline
                   points={coneUpperPolyline}
                   fill="none"
-                  stroke="#38BDF8"
+                  stroke="#EA580C"
                   strokeWidth={1.75}
                 />
                 <polyline
                   points={coneLowerPolyline}
                   fill="none"
-                  stroke="#38BDF8"
+                  stroke="#EA580C"
                   strokeWidth={1.75}
                 />
 
@@ -904,7 +907,7 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
                         y1={pt.yUpper1}
                         x2={pt.x}
                         y2={pt.yLower1}
-                        stroke={active ? '#7DD3FC' : '#38BDF8'}
+                        stroke={active ? '#C2410C' : '#EA580C'}
                         strokeWidth={active ? 1.6 : 1}
                         strokeDasharray={active ? undefined : '2 3'}
                         opacity={active ? 0.95 : 0.45}
@@ -915,16 +918,16 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
                         cx={pt.x}
                         cy={pt.yUpper1}
                         r={active ? 4.5 : 3}
-                        fill={active ? '#E0F2FE' : '#090D16'}
-                        stroke="#38BDF8"
+                        fill={active ? '#EA580C' : 'var(--chart-dot-stroke)'}
+                        stroke="#EA580C"
                         strokeWidth={1.75}
                       />
                       <circle
                         cx={pt.x}
                         cy={pt.yLower1}
                         r={active ? 4.5 : 3}
-                        fill={active ? '#E0F2FE' : '#090D16'}
-                        stroke="#38BDF8"
+                        fill={active ? '#EA580C' : 'var(--chart-dot-stroke)'}
+                        stroke="#EA580C"
                         strokeWidth={1.75}
                       />
 
@@ -935,8 +938,9 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
                             x={pt.x}
                             y={pt.yUpper1 - 8}
                             textAnchor="middle"
-                            fill={active ? '#E0F2FE' : '#7DD3FC'}
+                            fill={active ? (isDark ? '#FB923C' : '#9A3412') : '#EA580C'}
                             fontSize={10}
+                            fontWeight={active ? 700 : 500}
                             fontFamily="var(--font-mono)"
                           >
                             {pt.tenor} · IV {(pt.atmIv * 100).toFixed(1)}%
@@ -947,7 +951,7 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
                                 x={pt.x}
                                 y={pt.yUpper1 - 21}
                                 textAnchor="middle"
-                                fill="#BAE6FD"
+                                fill="var(--chart-ink)"
                                 fontSize={10}
                                 fontFamily="var(--font-mono)"
                               >
@@ -957,7 +961,7 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
                                 x={pt.x}
                                 y={pt.yLower1 + 16}
                                 textAnchor="middle"
-                                fill="#BAE6FD"
+                                fill="var(--chart-ink)"
                                 fontSize={10}
                                 fontFamily="var(--font-mono)"
                               >
@@ -989,8 +993,8 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
                   y={Math.min(yAnchor, yMaxPain)}
                   width={Math.max(0, plotRight - xAnchor)}
                   height={Math.max(2, Math.abs(yMaxPain - yAnchor))}
-                  fill="#F59E0B"
-                  opacity={0.07}
+                  fill="var(--chart-ink)"
+                  opacity={0.03}
                 />
 
                 {/* Max Pain Horizontal Reference Line */}
@@ -999,8 +1003,8 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
                   y1={yMaxPain}
                   x2={plotRight}
                   y2={yMaxPain}
-                  stroke="#F59E0B"
-                  strokeWidth={1.75}
+                  stroke="var(--chart-ink)"
+                  strokeWidth={1.6}
                   strokeDasharray="6 3"
                 />
 
@@ -1012,7 +1016,7 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
                       y1={yAnchor}
                       x2={xAnchor + 18}
                       y2={yMaxPain}
-                      stroke="#FBBF24"
+                      stroke="var(--chart-axis)"
                       strokeWidth={1.5}
                     />
                     <line
@@ -1020,7 +1024,7 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
                       y1={yAnchor}
                       x2={xAnchor + 22}
                       y2={yAnchor}
-                      stroke="#FBBF24"
+                      stroke="var(--chart-axis)"
                       strokeWidth={1.5}
                     />
                     <line
@@ -1028,7 +1032,7 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
                       y1={yMaxPain}
                       x2={xAnchor + 22}
                       y2={yMaxPain}
-                      stroke="#FBBF24"
+                      stroke="var(--chart-axis)"
                       strokeWidth={1.5}
                     />
                   </g>
@@ -1038,8 +1042,8 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
                 <g transform={`translate(${xAnchor + 42}, ${yMaxPain})`}>
                   <polygon
                     points="0,-6 6,0 0,6 -6,0"
-                    fill="#F59E0B"
-                    stroke="#090D16"
+                    fill="var(--chart-ink)"
+                    stroke="var(--chart-dot-stroke)"
                     strokeWidth={1.5}
                   />
                 </g>
@@ -1055,7 +1059,7 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
                       <text
                         x={xAnchor + 56}
                         y={labelY}
-                        fill="#FCD34D"
+                        fill="var(--chart-ink)"
                         fontSize={11}
                         fontWeight={600}
                         fontFamily="var(--font-mono)"
@@ -1073,9 +1077,9 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
                     <polyline
                       points={maturityMaxPainPolyline}
                       fill="none"
-                      stroke="#F59E0B"
+                      stroke="var(--chart-ink-soft)"
                       strokeWidth={1.5}
-                      opacity={0.72}
+                      opacity={0.75}
                     />
                     {maturityMaxPainCoords.map((mp) => {
                       const isSelected = selectedTenor === mp.tenor;
@@ -1095,15 +1099,15 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
                             cx={mp.x}
                             cy={mp.y}
                             r={active ? 6.5 : 4.2}
-                            fill="#F59E0B"
-                            opacity={active ? 0.25 : 0}
+                            fill="var(--chart-ink)"
+                            opacity={active ? 0.14 : 0}
                           />
                           <circle
                             cx={mp.x}
                             cy={mp.y}
                             r={active ? 4.5 : 3.5}
-                            fill={active ? '#FEF3C7' : '#F59E0B'}
-                            stroke="#090D16"
+                            fill={active ? '#EA580C' : 'var(--chart-ink)'}
+                            stroke="var(--chart-dot-stroke)"
                             strokeWidth={1.5}
                           />
                           {showLabel && (
@@ -1111,7 +1115,7 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
                               x={mp.x}
                               y={mp.y + (mp.y >= yAnchor ? 14 : -10)}
                               textAnchor="middle"
-                              fill={active ? '#FEF3C7' : '#FBBF24'}
+                              fill={active ? 'var(--chart-ink)' : 'var(--chart-ink-soft)'}
                               fontSize={9.5}
                               fontWeight={active ? 700 : 500}
                               fontFamily="var(--font-mono)"
@@ -1134,7 +1138,7 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
               <polyline
                 points={historyPolyline}
                 fill="none"
-                stroke="#E2E8F0"
+                stroke="var(--chart-ink)"
                 strokeWidth={2}
                 strokeLinejoin="miter"
               />
@@ -1150,27 +1154,27 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
                     cx={pt.x}
                     cy={pt.y}
                     r={isHovered ? 4 : 1.75}
-                    fill={isHovered ? '#38BDF8' : '#94A3B8'}
+                    fill={isHovered ? '#EA580C' : 'var(--chart-axis)'}
                     opacity={isHovered ? 1 : 0.6}
                   />
                 );
               })}
 
               {/* Highlighted Final Close / Current Spot Anchor Marker at (xAnchor, yAnchor) */}
-              <circle cx={xAnchor} cy={yAnchor} r={11} fill="#38BDF8" opacity={0.14} />
+              <circle cx={xAnchor} cy={yAnchor} r={11} fill="var(--chart-ink)" opacity={0.12} />
               <circle
                 cx={xAnchor}
                 cy={yAnchor}
                 r={5.5}
-                fill="#38BDF8"
-                stroke="#090D16"
+                fill="var(--chart-ink)"
+                stroke="var(--chart-dot-stroke)"
                 strokeWidth={2}
               />
               <text
                 x={xAnchor - 10}
                 y={yAnchor - 12}
                 textAnchor="end"
-                fill="#E0F2FE"
+                fill="var(--chart-ink)"
                 fontSize={11}
                 fontWeight={600}
                 fontFamily="var(--font-mono)"
@@ -1187,7 +1191,7 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
                   y1={hoverInfo.y}
                   x2={plotRight}
                   y2={hoverInfo.y}
-                  stroke="#64748B"
+                  stroke="var(--chart-zero)"
                   strokeWidth={1}
                   strokeDasharray="3 3"
                 />
@@ -1196,7 +1200,7 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
                   y1={plotTop}
                   x2={hoverInfo.x}
                   y2={plotBottom}
-                  stroke="#64748B"
+                  stroke="var(--chart-zero)"
                   strokeWidth={1}
                   strokeDasharray="3 3"
                 />
@@ -1211,7 +1215,7 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
             width={plotW}
             height={plotH}
             fill="none"
-            stroke="#1E293B"
+            stroke="var(--chart-grid)"
             strokeWidth={1}
           />
 
@@ -1222,11 +1226,11 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
               if (y < plotTop + 8 || y > plotBottom - 8) return null;
               return (
                 <g key={`ytick-${price}`}>
-                  <line x1={plotRight} y1={y} x2={plotRight + 5} y2={y} stroke="#334155" />
+                  <line x1={plotRight} y1={y} x2={plotRight + 5} y2={y} stroke="var(--border-strong)" />
                   <text
                     x={plotRight + 9}
                     y={y + 3.5}
-                    fill="#94A3B8"
+                    fill="var(--chart-axis)"
                     fontSize={11}
                     fontFamily="var(--font-mono)"
                   >
@@ -1239,11 +1243,11 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
             {/* Max Pain Y-Axis Tag */}
             {visibility.showMaxPain && yMaxPain >= plotTop && yMaxPain <= plotBottom && (
               <g transform={`translate(${plotRight + 2}, ${yMaxPain})`}>
-                <rect x={0} y={-10} width={86} height={20} rx={3} fill="#D97706" />
+                <rect x={0} y={-10} width={86} height={20} rx={3} fill="var(--chart-maxpain-badge)" />
                 <text
                   x={6}
                   y={3.5}
-                  fill="#090D16"
+                  fill="#FFFFFF"
                   fontSize={11}
                   fontWeight={700}
                   fontFamily="var(--font-mono)"
@@ -1256,11 +1260,11 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
             {/* Current Spot Price Y-Axis Tag */}
             {yAnchor >= plotTop && yAnchor <= plotBottom && (
               <g transform={`translate(${plotRight + 2}, ${yAnchor})`}>
-                <rect x={0} y={-10} width={86} height={20} rx={3} fill="#38BDF8" />
+                <rect x={0} y={-10} width={86} height={20} rx={3} fill="var(--chart-ink)" />
                 <text
                   x={6}
                   y={3.5}
-                  fill="#090D16"
+                  fill="var(--chart-tag-text)"
                   fontSize={11}
                   fontWeight={700}
                   fontFamily="var(--font-mono)"
@@ -1273,11 +1277,11 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
             {/* Crosshair Hovered Price Tag */}
             {hoverInfo && (
               <g transform={`translate(${plotRight + 2}, ${hoverInfo.y})`}>
-                <rect x={0} y={-10} width={86} height={20} rx={3} fill="#334155" />
+                <rect x={0} y={-10} width={86} height={20} rx={3} fill="#EA580C" />
                 <text
                   x={6}
                   y={3.5}
-                  fill="#F8FAFC"
+                  fill="#FFFFFF"
                   fontSize={11}
                   fontWeight={600}
                   fontFamily="var(--font-mono)"
@@ -1298,12 +1302,12 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
               if (x < plotLeft || x > xAnchor - 24) return null;
               return (
                 <g key={`hx-${offset}`}>
-                  <line x1={x} y1={plotBottom} x2={x} y2={plotBottom + 5} stroke="#334155" />
+                  <line x1={x} y1={plotBottom} x2={x} y2={plotBottom + 5} stroke="var(--border-strong)" />
                   <text
                     x={x}
                     y={plotBottom + 19}
                     textAnchor="middle"
-                    fill="#64748B"
+                    fill="var(--chart-axis)"
                     fontSize={11}
                     fontFamily="var(--font-mono)"
                   >
@@ -1316,12 +1320,12 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
             {/* Current Spot Anchor X Tick */}
             {xAnchor >= plotLeft && xAnchor <= plotRight && (
               <g>
-                <line x1={xAnchor} y1={plotBottom} x2={xAnchor} y2={plotBottom + 6} stroke="#38BDF8" />
+                <line x1={xAnchor} y1={plotBottom} x2={xAnchor} y2={plotBottom + 6} stroke="var(--chart-ink)" />
                 <text
                   x={xAnchor}
                   y={plotBottom + 20}
                   textAnchor="middle"
-                  fill="#38BDF8"
+                  fill="var(--chart-ink)"
                   fontSize={11}
                   fontWeight={600}
                   fontFamily="var(--font-mono)"
@@ -1334,13 +1338,14 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
             {/* Right Option Maturity Ticks (collision-free across live expiries) */}
             {visibleTenorTicks.map((t) => (
               <g key={`mx-${t.tenor}`}>
-                <line x1={t.x} y1={plotBottom} x2={t.x} y2={plotBottom + 5} stroke="#334155" />
+                <line x1={t.x} y1={plotBottom} x2={t.x} y2={plotBottom + 5} stroke="var(--border-strong)" />
                 <text
                   x={t.x}
                   y={plotBottom + 19}
                   textAnchor="middle"
-                  fill={selectedTenor === t.tenor ? '#7DD3FC' : '#94A3B8'}
+                  fill={selectedTenor === t.tenor ? '#EA580C' : 'var(--chart-axis)'}
                   fontSize={11}
+                  fontWeight={selectedTenor === t.tenor ? 700 : 400}
                   fontFamily="var(--font-mono)"
                 >
                   {t.tenor}
@@ -1354,7 +1359,7 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
         {/* Floating Context-Aware Hover Tooltip */}
         {hoverInfo && (
           <div
-            className="pointer-events-none absolute z-20 w-72 rounded-lg border border-slate-700/90 bg-[#0D1320]/95 p-3 text-xs text-slate-200 shadow-2xl backdrop-blur-sm"
+            className="pointer-events-none absolute z-20 w-72 rounded border border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-neutral-900/95 p-3 text-xs text-neutral-800 dark:text-neutral-200 shadow-lg backdrop-blur-sm"
             style={{
               left:
                 hoverInfo.x + 310 > size.width - margin.right
@@ -1367,15 +1372,15 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
             }}
           >
             {/* Hovered Price Header */}
-            <div className="flex items-center justify-between border-b border-slate-800 pb-1.5 mb-2">
-              <span className="font-medium text-slate-400">커서 가격</span>
+            <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-1.5 mb-2">
+              <span className="font-medium text-neutral-500 dark:text-neutral-400">커서 가격</span>
               <div className="text-right font-mono-tabular">
-                <span className="font-semibold text-slate-50">
+                <span className="font-semibold text-neutral-950 dark:text-neutral-50">
                   {formatUsd(hoverInfo.hoveredPrice, 0)}
                 </span>
                 <span
                   className={`ml-1.5 ${
-                    hoverInfo.pctFromSpot >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                    hoverInfo.pctFromSpot >= 0 ? 'text-orange-600 dark:text-orange-500' : 'text-neutral-500 dark:text-neutral-400'
                   }`}
                 >
                   ({formatPercent(hoverInfo.pctFromSpot, 2, true)})
@@ -1385,15 +1390,15 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
 
             {/* Historical Day Info */}
             {hoverInfo.nearestHistory && (
-              <div className="space-y-1 mb-2 pb-2 border-b border-slate-800/80">
+              <div className="space-y-1 mb-2 pb-2 border-b border-neutral-100 dark:border-neutral-800">
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-400">과거 일봉 ({hoverInfo.nearestHistory.date})</span>
-                  <span className="font-mono-tabular font-semibold text-sky-300">
+                  <span className="text-neutral-500 dark:text-neutral-400">과거 일봉 ({hoverInfo.nearestHistory.date})</span>
+                  <span className="font-mono-tabular font-semibold text-neutral-950 dark:text-neutral-50">
                     {formatUsd(hoverInfo.nearestHistory.close, 0)}
                   </span>
                 </div>
                 {hoverInfo.nearestHistory.prevClose && (
-                  <div className="flex items-center justify-between text-[11px] text-slate-400">
+                  <div className="flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400">
                     <span>전일 대비</span>
                     <span className="font-mono-tabular">
                       {formatPercent(
@@ -1410,25 +1415,25 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
 
             {/* Option Maturity IV Info */}
             {hoverInfo.nearestMaturity && (
-              <div className="space-y-1 mb-2 pb-2 border-b border-slate-800/80">
+              <div className="space-y-1 mb-2 pb-2 border-b border-neutral-100 dark:border-neutral-800">
                 <div className="flex items-center justify-between">
-                  <span className="font-medium text-sky-300">
+                  <span className="font-medium text-orange-600 dark:text-orange-500">
                     옵션 만기 {hoverInfo.nearestMaturity.tenor} ({hoverInfo.nearestMaturity.expiryDate})
                   </span>
-                  <span className="font-mono-tabular text-sky-200">
+                  <span className="font-mono-tabular font-semibold text-neutral-950 dark:text-neutral-50">
                     IV {(hoverInfo.nearestMaturity.atmIv * 100).toFixed(1)}%
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-slate-400">1σ 기대 변동폭</span>
-                  <span className="font-mono-tabular text-slate-200">
+                  <span className="text-neutral-500 dark:text-neutral-400">1σ 기대 변동폭</span>
+                  <span className="font-mono-tabular text-neutral-800 dark:text-neutral-200">
                     ±{formatUsd(hoverInfo.nearestMaturity.expectedMoveUsd, 0)} (±
                     {formatPercent(hoverInfo.nearestMaturity.expectedMovePct, 1)})
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-slate-400">예상 상단 / 하단</span>
-                  <span className="font-mono-tabular text-slate-300">
+                  <span className="text-neutral-500 dark:text-neutral-400">예상 상단 / 하단</span>
+                  <span className="font-mono-tabular text-neutral-700 dark:text-neutral-300">
                     {formatUsd(hoverInfo.nearestMaturity.upper1Sigma, 0)} /{' '}
                     {formatUsd(hoverInfo.nearestMaturity.lower1Sigma, 0)}
                   </span>
@@ -1438,14 +1443,14 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
 
             {/* Max Pain Comparison */}
             {visibility.showMaxPain && (
-              <div className="space-y-1 mb-2 pb-2 border-b border-slate-800/80">
+              <div className="space-y-1 mb-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-amber-300">전체 OI Max Pain</span>
-                  <span className="font-mono-tabular font-semibold text-amber-200">
+                  <span className="text-neutral-700 dark:text-neutral-300 font-medium">전체 OI Max Pain</span>
+                  <span className="font-mono-tabular font-semibold text-neutral-950 dark:text-neutral-50">
                     {formatUsd(maxPain.maxPainPrice, 0)}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-[11px] text-slate-400">
+                <div className="flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400">
                   <span>현재가 괴리</span>
                   <span className="font-mono-tabular">
                     {formatSignedUsd(maxPain.diffFromSpotUsd, 0)} (
@@ -1453,11 +1458,11 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
                   </span>
                 </div>
                 {hoverInfo.nearestMaturityMaxPain && (
-                  <div className="flex items-center justify-between text-[11px] pt-1 border-t border-slate-800/60">
-                    <span className="text-amber-300">
+                  <div className="flex items-center justify-between text-[11px] pt-1 border-t border-neutral-100 dark:border-neutral-800">
+                    <span className="text-neutral-700 dark:text-neutral-300 font-medium">
                       만기 {hoverInfo.nearestMaturityMaxPain.tenor} Max Pain
                     </span>
-                    <span className="font-mono-tabular font-semibold text-amber-200">
+                    <span className="font-mono-tabular font-semibold text-neutral-950 dark:text-neutral-50">
                       {formatUsd(hoverInfo.nearestMaturityMaxPain.maxPainPrice, 0)} (
                       {formatPercent(hoverInfo.nearestMaturityMaxPain.diffFromSpotPct, 2, true)})
                     </span>
@@ -1470,24 +1475,24 @@ export const UnifiedDerivativesChart: React.FC<UnifiedDerivativesChartProps> = (
         )}
 
         {/* Quiet Inline Legend & Interaction Hint Strip at Bottom-Left */}
-        <div className="pointer-events-none absolute bottom-11 left-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400">
+        <div className="pointer-events-none absolute bottom-11 left-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-neutral-500 dark:text-neutral-400">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-0.5 w-3.5 bg-slate-200 inline-block" />
+            <span className="h-0.5 w-3.5 bg-neutral-950 dark:bg-neutral-100 inline-block" />
             30D 종가
           </span>
           {visibility.showIV && (
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-3.5 bg-sky-400/30 border border-sky-400 inline-block" />
+              <span className="h-2 w-3.5 bg-orange-500/20 border border-orange-600 inline-block" />
               옵션 IV ±1σ 기대범위
             </span>
           )}
           {visibility.showMaxPain && (
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-0.5 w-3.5 border-t-2 border-dashed border-amber-400 inline-block" />
+              <span className="h-0.5 w-3.5 border-t-2 border-dashed border-neutral-900 dark:border-neutral-200 inline-block" />
               Max Pain 기준선 · 만기별 포인트
             </span>
           )}
-          <span className="text-slate-500 hidden md:inline">
+          <span className="text-neutral-400 dark:text-neutral-500 hidden md:inline">
             · 휠: 가격/전체 확대·축소 · Shift+휠: 시간축 확대·축소 · 드래그: 이동 · 더블클릭: 기준점 복원
           </span>
         </div>

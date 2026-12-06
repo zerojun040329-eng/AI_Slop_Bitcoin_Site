@@ -2,21 +2,26 @@ export type DashboardPageId =
   | 'home'
   | 'market_overview'
   | 'derivatives'
+  | 'dat'
   | 'long_term'
   | 'signal_analysis'
-  | 'real_test';
+  | 'real_test'
+  | 'visualization_test';
 
-export type NavGroupId = 'market_analysis' | 'strategy';
+export type NavGroupId = 'market_analysis' | 'quant_research' | 'other';
 
 export type NavIconKey =
   | 'home'
   | 'market_analysis'
-  | 'strategy'
+  | 'quant_research'
+  | 'other'
   | 'market_overview'
   | 'derivatives'
+  | 'dat'
   | 'long_term'
   | 'signal_analysis'
-  | 'real_test';
+  | 'real_test'
+  | 'visualization_test';
 
 export interface NavItemConfig {
   id: DashboardPageId;
@@ -42,13 +47,6 @@ export type NavMenuNode =
 
 export const NAV_ITEMS: readonly NavItemConfig[] = [
   {
-    id: 'home',
-    path: '/',
-    label: '홈',
-    pageTitle: 'BTC Desk — Financial Market Analytics Platform',
-    iconKey: 'home',
-  },
-  {
     id: 'market_overview',
     path: '/market-overview',
     label: '자산시장 개요',
@@ -61,6 +59,13 @@ export const NAV_ITEMS: readonly NavItemConfig[] = [
     label: '파생상품 분석',
     pageTitle: '파생상품 분석 — BTC Desk',
     iconKey: 'derivatives',
+  },
+  {
+    id: 'dat',
+    path: '/dat',
+    label: 'DAT',
+    pageTitle: 'DAT 분석 — BTC Desk',
+    iconKey: 'dat',
   },
   {
     id: 'long_term',
@@ -83,32 +88,49 @@ export const NAV_ITEMS: readonly NavItemConfig[] = [
     pageTitle: '장기투자 전략 — BTC Desk',
     iconKey: 'real_test',
   },
+  {
+    id: 'home',
+    path: '/',
+    label: '홈',
+    pageTitle: 'BTC Desk — Financial Market Analytics Platform',
+    iconKey: 'home',
+  },
+  {
+    id: 'visualization_test',
+    path: '/visualization-test',
+    label: '시각화(테스트)',
+    pageTitle: '시각화(테스트) — BTC Desk',
+    iconKey: 'visualization_test',
+  },
 ] as const;
 
 /**
- * Extensible hierarchical sidebar menu configuration.
- * Add new standalone items or parent groups (e.g. 온체인 분석, 거시경제 분석)
- * and attach existing/future page IDs in `children` without changing sidebar rendering logic.
+ * Extensible hierarchical sidebar menu configuration:
+ * - 시장 분석: 자산시장 개요, 파생상품 분석, DAT
+ * - 퀀트 연구: 장기투자지표, 시그널 유사도, 장기투자 전략
+ * - 기타: 홈, 시각화(테스트)
  */
 export const NAV_MENU_TREE: readonly NavMenuNode[] = [
-  {
-    kind: 'item',
-    id: 'home',
-    iconKey: 'home',
-  },
   {
     kind: 'group',
     id: 'market_analysis',
     label: '시장 분석',
     iconKey: 'market_analysis',
-    children: ['market_overview', 'derivatives', 'long_term'],
+    children: ['market_overview', 'derivatives', 'dat'],
   },
   {
     kind: 'group',
-    id: 'strategy',
-    label: '전략',
-    iconKey: 'strategy',
-    children: ['signal_analysis', 'real_test'],
+    id: 'quant_research',
+    label: '퀀트 연구',
+    iconKey: 'quant_research',
+    children: ['long_term', 'signal_analysis', 'real_test'],
+  },
+  {
+    kind: 'group',
+    id: 'other',
+    label: '기타',
+    iconKey: 'other',
+    children: ['home', 'visualization_test'],
   },
 ] as const;
 
@@ -130,6 +152,8 @@ export function resolvePageFromPathname(pathname: string): DashboardPageId {
       return 'market_overview';
     case '/derivatives':
       return 'derivatives';
+    case '/dat':
+      return 'dat';
     case '/long-term':
       return 'long_term';
     case '/signal-analysis':
@@ -137,6 +161,8 @@ export function resolvePageFromPathname(pathname: string): DashboardPageId {
     case '/real-test':
     case '/strategy-backtest':
       return 'real_test';
+    case '/visualization-test':
+      return 'visualization_test';
     default:
       return 'home';
   }

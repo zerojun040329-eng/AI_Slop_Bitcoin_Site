@@ -1,6 +1,8 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
+import { Info, RefreshCw } from 'lucide-react';
 import type { LongTermDataset } from '../../types/longTerm';
 import { buildPowerLawSummary } from '../../utils/longTermAnalytics';
+import { ThemeToggleButton } from '../layout/ThemeToggleButton';
 import { PowerLawChart } from './PowerLawChart';
 import { HalvingCountdownSection } from './HalvingCountdownSection';
 import { MiningEconomicsSection } from './MiningEconomicsSection';
@@ -16,6 +18,8 @@ export const LongTermDashboardPage: React.FC<LongTermDashboardPageProps> = ({
   onRefresh,
   isRefreshing = false,
 }) => {
+  const [showProvenance, setShowProvenance] = useState(false);
+
   const modelSummary = useMemo(
     () => buildPowerLawSummary(dataset.priceHistory),
     [dataset.priceHistory],
@@ -35,22 +39,68 @@ export const LongTermDashboardPage: React.FC<LongTermDashboardPageProps> = ({
     dataset.currentDate;
 
   return (
-    <div className="flex-1">
-      {/* Live API Provenance Strip (Zero-pill clean inline metadata) */}
-      <div className="border-b border-slate-800/80 bg-[#0A0F1A] px-5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-medium text-emerald-400">실제 API 연동 (Live)</span>
-          <span aria-hidden="true">·</span>
-          <span>{dataset.sourceLabel}</span>
-          <span aria-hidden="true">·</span>
-          <span className="font-mono-tabular text-slate-500">
-            일봉 {dataset.priceHistory[0]?.date ?? dataset.genesisDate} ~ {dataset.currentDate} (
-            {dataset.priceHistory.length.toLocaleString()}일)
+    <div className="flex-1 bg-white dark:bg-neutral-950 text-neutral-950 dark:text-neutral-50 transition-colors">
+      {/* Compact Header Bar */}
+      <div className="border-b border-neutral-200 dark:border-neutral-800 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-baseline gap-3">
+          <h1 className="font-display text-lg font-bold tracking-tight text-neutral-950 dark:text-neutral-50">
+            장기투자지표
+          </h1>
+          <span className="text-xs font-mono-tabular text-neutral-500 dark:text-neutral-400">
+            블록 #{dataset.currentBlockHeight.toLocaleString()}
+          </span>
+          <span className="text-xs font-mono-tabular text-neutral-400 dark:text-neutral-500">
+            {dataset.priceHistory[0]?.date ?? dataset.genesisDate} ~ {dataset.currentDate} ({dataset.priceHistory.length.toLocaleString()}일)
           </span>
         </div>
-        <div className="font-mono-tabular text-slate-500">
-          최신 블록 #{dataset.currentBlockHeight.toLocaleString()} · 갱신{' '}
-          {latestDataTimestamp.replace('T', ' ').slice(0, 19)} UTC
+
+        <div className="flex items-center gap-2 relative">
+          <button
+            type="button"
+            onClick={() => setShowProvenance((prev) => !prev)}
+            className="inline-flex items-center gap-1.5 rounded border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-2.5 py-1.5 text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-800 cursor-pointer"
+          >
+            <Info className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" />
+            <span>데이터 출처</span>
+          </button>
+
+          {onRefresh && (
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={isRefreshing}
+              className="inline-flex items-center gap-1.5 rounded border border-neutral-900 dark:border-neutral-100 bg-neutral-950 dark:bg-neutral-100 px-3 py-1.5 text-xs font-medium text-white dark:text-neutral-950 hover:bg-neutral-800 dark:hover:bg-neutral-200 disabled:opacity-60 cursor-pointer"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+              <span>새로고침</span>
+            </button>
+          )}
+
+          <ThemeToggleButton />
+
+          {showProvenance && (
+            <div className="absolute right-0 top-full mt-2 z-30 w-80 rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-3.5 shadow-lg text-xs space-y-2">
+              <div className="font-semibold text-neutral-950 dark:text-neutral-50 border-b border-neutral-100 dark:border-neutral-800 pb-1.5">
+                연동 데이터 출처 ({latestDataTimestamp.replace('T', ' ').slice(0, 16)} UTC)
+              </div>
+              <div className="space-y-1 text-[11px] text-neutral-600 dark:text-neutral-400">
+                <div>
+                  <strong className="text-neutral-900 dark:text-neutral-100">초장기 일봉:</strong>{' '}
+                  {dataset.provenance.priceHistory.provider} ({dataset.provenance.priceHistory.cadence})
+                </div>
+                {dataset.provenance.liveSpot && (
+                  <div>
+                    <strong className="text-neutral-900 dark:text-neutral-100">실시간 현물:</strong>{' '}
+                    {dataset.provenance.liveSpot.provider} ({dataset.provenance.liveSpot.cadence})
+                  </div>
+                )}
+                <div>
+                  <strong className="text-neutral-900 dark:text-neutral-100">블록 · 해시레이트:</strong>{' '}
+                  {dataset.provenance.blockchain.provider} ({dataset.provenance.blockchain.cadence})
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -84,52 +134,6 @@ export const LongTermDashboardPage: React.FC<LongTermDashboardPageProps> = ({
         historicalFeesArchiveSupported={dataset.historicalFeesArchiveSupported}
         historicalFeesArchiveReason={dataset.historicalFeesArchiveReason}
       />
-
-      {/* Live Provenance & Model Distinction Footer */}
-      <section
-        id="architecture"
-        className="mx-auto w-full max-w-[1440px] px-5 border-t border-slate-800/80 pt-8 pb-10 grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-slate-400"
-      >
-        <div>
-          <h3 className="text-sm font-semibold text-slate-200 mb-1.5">
-            실제 온체인·가격 API 출처
-          </h3>
-          <ul className="space-y-1.5 leading-relaxed">
-            <li>
-              <strong className="text-slate-200">초장기 일봉 종가:</strong>{' '}
-              {dataset.provenance.priceHistory.provider} ({dataset.provenance.priceHistory.cadence})
-            </li>
-            {dataset.provenance.liveSpot && (
-              <li>
-                <strong className="text-slate-200">당일 실시간 현물:</strong>{' '}
-                {dataset.provenance.liveSpot.provider} ({dataset.provenance.liveSpot.cadence})
-              </li>
-            )}
-            <li>
-              <strong className="text-slate-200">블록·해시레이트·24h 수수료:</strong>{' '}
-              {dataset.provenance.blockchain.provider} ({dataset.provenance.blockchain.cadence})
-            </li>
-          </ul>
-        </div>
-        <div>
-          <h3 className="text-sm font-semibold text-slate-200 mb-1.5">
-            실제 데이터 vs 모델 추정치 구분
-          </h3>
-          <p className="leading-relaxed">
-            2010년 이후 일봉 종가, 실시간 블록 높이·평균 블록 생성 시간, 해시레이트·난이도, 최근 24h 수수료 포함 블록 보상은{' '}
-            <strong className="text-slate-200">실제 API 데이터</strong>입니다. Power Law 추세·9단계 표준편차 밴드, 5차 반감기 예상 시점, 전력단가·ASIC 효율 기반 채굴 원가 및 채굴자 프리미엄은{' '}
-            <strong className="text-sky-300">모델 추정치</strong>로 구분 표시합니다.
-          </p>
-        </div>
-        <div>
-          <h3 className="text-sm font-semibold text-slate-200 mb-1.5">
-            미지원 데이터 고지
-          </h3>
-          <p className="leading-relaxed">
-            {dataset.historicalFeesArchiveReason} 또한 장기 역사적 채굴장 평균 프리미엄 벤치마크는 다년간의 실제 ASIC 효율·전력단가 시계열 API 미연결로 <strong className="text-amber-300">미지원</strong> 표기합니다.
-          </p>
-        </div>
-      </section>
     </div>
   );
 };

@@ -1,28 +1,26 @@
 import type React from 'react';
 
 /**
- * Centralized 3-color Minimal Sci-Fi FUI design tokens strictly scoped to the Home screen.
- * Background stays Deep Navy / Near Black (#050811 / #080E1A).
+ * Centralized minimal 4-color terminal tokens (White / Black / Orange / Gray)
+ * for the Market Overview network and detail views.
  */
 export const HOME_FUI_COLORS = {
-  /** Electric Cyan: upward price/metric changes & positive correlations */
-  cyan: '#35D6E8',
-  /** Soft Coral Red: downward price/metric changes & negative correlations */
-  coral: '#FF7185',
-  /** Soft White: general UI chrome, neutral nodes, typography, labels & inactive elements */
-  white: '#F2F5F7',
-  /** Deep Navy / Near Black canvas surfaces */
-  bgCanvas: '#050811',
-  bgSurface: '#080E1A',
-  bgElevated: '#0B1221',
+  /** Primary Orange: upward changes, positive correlations, active accents */
+  cyan: '#EA580C',
+  /** Neutral Gray: downward changes, negative correlations */
+  coral: 'var(--home-fui-coral)',
+  /** Primary Ink: general UI chrome, neutral nodes, typography, labels */
+  white: 'var(--home-fui-white)',
+  /** Canvas & Node Surfaces */
+  bgCanvas: 'var(--home-fui-bg)',
+  bgSurface: 'var(--home-fui-surface)',
+  bgElevated: 'var(--home-fui-elevated)',
+  bgHover: 'var(--home-fui-hover)',
+  bgSelected: 'var(--home-fui-selected)',
 } as const;
 
 export const HOME_FUI_CSS_VARS: React.CSSProperties = {
   ['--home-fui-cyan' as string]: HOME_FUI_COLORS.cyan,
-  ['--home-fui-coral' as string]: HOME_FUI_COLORS.coral,
-  ['--home-fui-white' as string]: HOME_FUI_COLORS.white,
-  ['--home-fui-bg' as string]: HOME_FUI_COLORS.bgCanvas,
-  ['--home-fui-surface' as string]: HOME_FUI_COLORS.bgSurface,
 };
 
 export type FuiPolarity = 'positive' | 'negative' | 'neutral';
@@ -34,28 +32,32 @@ export function getValuePolarity(value: number | null | undefined): FuiPolarity 
   return value > 0 ? 'positive' : 'negative';
 }
 
-export function getPolarityColor(polarity: FuiPolarity): string {
+export function getPolarityColor(polarity: FuiPolarity, isDark = false): string {
   switch (polarity) {
     case 'positive':
-      return HOME_FUI_COLORS.cyan;
+      return '#EA580C';
     case 'negative':
-      return HOME_FUI_COLORS.coral;
+      return isDark ? '#A3A3A3' : '#737373';
     case 'neutral':
-      return HOME_FUI_COLORS.white;
+      return isDark ? '#FAFAFA' : '#0A0A0A';
   }
 }
 
-export function getValueColor(value: number | null | undefined): string {
-  return getPolarityColor(getValuePolarity(value));
+export function getValueColor(value: number | null | undefined, isDark = false): string {
+  return getPolarityColor(getValuePolarity(value), isDark);
 }
 
-export function rgbaFromPolarity(polarity: FuiPolarity, alpha: number): string {
+export function rgbaFromPolarity(
+  polarity: FuiPolarity,
+  alpha: number,
+  isDark = false,
+): string {
   switch (polarity) {
     case 'positive':
-      return `rgba(53, 214, 232, ${alpha})`;
+      return `rgba(234, 88, 12, ${alpha})`;
     case 'negative':
-      return `rgba(255, 113, 133, ${alpha})`;
+      return isDark ? `rgba(163, 163, 163, ${alpha})` : `rgba(115, 115, 115, ${alpha})`;
     case 'neutral':
-      return `rgba(242, 245, 247, ${alpha})`;
+      return isDark ? `rgba(250, 250, 250, ${alpha})` : `rgba(10, 10, 10, ${alpha})`;
   }
 }

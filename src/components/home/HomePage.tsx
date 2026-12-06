@@ -13,6 +13,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useAssetDetail } from '../../hooks/useAssetDetail';
 import type { AssetDetailId, MarketNetworkOverviewResponse } from '../../types/marketNetwork';
 import { HOME_FUI_COLORS, HOME_FUI_CSS_VARS } from './homeTokens';
+import { ThemeToggleButton } from '../layout/ThemeToggleButton';
 import {
   MarketNetworkGraph,
   type HomeRevealMode,
@@ -328,7 +329,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           setSelectedNodeId(null);
         }
       }}
-      className="relative flex-1 w-full min-h-screen bg-[#050811] bg-[radial-gradient(circle_at_50%_46%,rgba(11,18,33,0.9)_0%,rgba(5,8,17,1)_72%)] text-[#F2F5F7] flex flex-col"
+      className="relative flex-1 w-full min-h-screen bg-white dark:bg-neutral-950 text-neutral-950 dark:text-neutral-50 flex flex-col"
     >
       {renderStageLayer ? renderStageLayer(stageRef) : null}
 
@@ -361,63 +362,71 @@ export const HomePage: React.FC<HomePageProps> = ({
           {/* State A / B Top-right controls */}
           <header
             onClick={(e) => e.stopPropagation()}
-            className="flex items-center justify-end gap-2 sm:pl-48 min-h-[36px]"
+            className="flex items-center justify-between gap-2 min-h-[36px]"
           >
-            <div
-              role="group"
-              aria-label="상관계수 분석 기간"
-              className="inline-flex rounded border border-[#F2F5F7]/15 bg-[#080E1A]/85 backdrop-blur-sm p-0.5"
-            >
-              <button
-                type="button"
-                onClick={() => setCorrWindow('24h')}
-                className={`px-2.5 py-1 text-xs font-medium rounded-sm whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F2F5F7]/50 ${
-                  corrWindow === '24h'
-                    ? 'bg-[#F2F5F7]/14 text-[#F2F5F7]'
-                    : 'text-[#F2F5F7]/55 hover:text-[#F2F5F7]/85'
-                }`}
-              >
-                24시간
-              </button>
-              <button
-                type="button"
-                onClick={() => setCorrWindow('30d')}
-                className={`px-2.5 py-1 text-xs font-medium rounded-sm whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F2F5F7]/50 ${
-                  corrWindow === '30d'
-                    ? 'bg-[#F2F5F7]/14 text-[#F2F5F7]'
-                    : 'text-[#F2F5F7]/55 hover:text-[#F2F5F7]/85'
-                }`}
-              >
-                30일
-              </button>
-            </div>
+            <h1 className="font-display text-lg font-bold tracking-tight text-neutral-950 dark:text-neutral-50">
+              자산시장 개요
+            </h1>
 
-            <button
-              type="button"
-              onClick={onSyncNow}
-              disabled={syncing || loading}
-              aria-label="데이터 새로고침"
-              className="inline-flex items-center gap-1.5 rounded border border-[#F2F5F7]/15 bg-[#080E1A]/85 backdrop-blur-sm px-2.5 py-1.5 text-xs font-medium text-[#F2F5F7]/80 hover:border-[#F2F5F7]/35 hover:text-[#F2F5F7] disabled:opacity-45 whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F2F5F7]/50"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin' : ''}`} />
-              <span>{syncing ? '동기화 중' : '새로고침'}</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <div
+                role="group"
+                aria-label="상관계수 분석 기간"
+                className="inline-flex rounded border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 p-0.5"
+              >
+                <button
+                  type="button"
+                  onClick={() => setCorrWindow('24h')}
+                  className={`px-2.5 py-1 text-xs font-medium rounded-sm whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 focus:outline-none focus-visible:ring-1 focus-visible:ring-orange-500/40 ${
+                    corrWindow === '24h'
+                      ? 'bg-neutral-950 text-white dark:bg-neutral-100 dark:text-neutral-950'
+                      : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-neutral-100'
+                  }`}
+                >
+                  24시간
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCorrWindow('30d')}
+                  className={`px-2.5 py-1 text-xs font-medium rounded-sm whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 focus:outline-none focus-visible:ring-1 focus-visible:ring-orange-500/40 ${
+                    corrWindow === '30d'
+                      ? 'bg-neutral-950 text-white dark:bg-neutral-100 dark:text-neutral-950'
+                      : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-neutral-100'
+                  }`}
+                >
+                  30일
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={onSyncNow}
+                disabled={syncing || loading}
+                aria-label="데이터 새로고침"
+                className="inline-flex items-center gap-1.5 rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-2.5 py-1.5 text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-600 hover:text-neutral-950 dark:hover:text-neutral-50 disabled:opacity-45 whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 focus:outline-none focus-visible:ring-1 focus-visible:ring-orange-500/40"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin' : ''}`} />
+                <span>{syncing ? '동기화 중' : '새로고침'}</span>
+              </button>
+
+              <ThemeToggleButton />
+            </div>
           </header>
 
-          {/* Top-level API error banner (Soft Coral Red) without hiding the network graph */}
+          {/* Top-level API error banner */}
           {error && (
             <div
               onClick={(e) => e.stopPropagation()}
-              className="mt-3 border border-[#FF7185]/40 bg-[#FF7185]/10 rounded px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#FF7185]"
+              className="mt-3 border border-neutral-300 dark:border-neutral-800 bg-orange-50 dark:bg-orange-950/30 rounded px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-800 dark:text-neutral-200"
             >
               <div className="flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 text-[#FF7185] shrink-0" />
+                <AlertTriangle className="h-4 w-4 text-orange-600 shrink-0" />
                 <span className="font-mono-tabular">{error}</span>
               </div>
               <button
                 type="button"
                 onClick={onRefresh}
-                className="underline text-[#F2F5F7]/90 hover:text-[#F2F5F7] whitespace-nowrap shrink-0 cursor-pointer"
+                className="underline text-neutral-900 dark:text-neutral-100 hover:text-orange-600 dark:hover:text-orange-400 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 재시도
               </button>
@@ -448,7 +457,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             </AnimatePresence>
           </div>
 
-          {/* Bottom centered explanation button with upward-expanding concise 3-color graph legend */}
+          {/* Bottom centered explanation button with upward-expanding concise legend */}
           <div className="mt-auto pt-2 flex justify-center">
             <div
               ref={legendAnchorRef}
@@ -465,11 +474,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                     animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
                     exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
                     transition={legendTransition}
-                    className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-[min(92vw,560px)] origin-bottom rounded-md border border-[#F2F5F7]/20 bg-[#070C17]/92 px-4 py-3.5 shadow-[0_8px_28px_rgba(5,8,17,0.75)] backdrop-blur-md text-xs z-30"
+                    className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-[min(92vw,560px)] origin-bottom rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-4 py-3.5 shadow-lg text-xs z-30"
                   >
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-[#F2F5F7]/85">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-neutral-800 dark:text-neutral-200">
                       <div className="space-y-1.5">
-                        <div className="text-[11px] font-medium text-[#F2F5F7]/55">색상 기준</div>
+                        <div className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">색상 기준</div>
                         <div className="flex items-center gap-2">
                           <span
                             aria-hidden="true"
@@ -489,14 +498,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                         <div className="flex items-center gap-2">
                           <span
                             aria-hidden="true"
-                            className="h-2.5 w-2.5 rounded-full border border-[#F2F5F7]/50 bg-[#080E1A] shrink-0"
+                            className="h-2.5 w-2.5 rounded-full border border-neutral-400 dark:border-neutral-500 bg-white dark:bg-neutral-900 shrink-0"
                           />
-                          <span>일반 데이터 · 기본 인터페이스</span>
+                          <span>중립 데이터 · 기본 노드</span>
                         </div>
                       </div>
 
                       <div className="space-y-1.5">
-                        <div className="text-[11px] font-medium text-[#F2F5F7]/55">구조 · 연결선</div>
+                        <div className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">구조 · 연결선</div>
                         <div className="flex items-center gap-2">
                           <span
                             aria-hidden="true"
@@ -513,13 +522,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                           />
                           <span>월간 교차 상관 (BTC ↔ M2)</span>
                         </div>
-                        <div className="text-[11px] text-[#F2F5F7]/60">
+                        <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
                           1회 클릭: 기본 정보 · 재클릭: 상세 탐색
                         </div>
                       </div>
                     </div>
 
-                    <div className="mt-2.5 pt-2 border-t border-[#F2F5F7]/12 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#F2F5F7]/55">
+                    <div className="mt-2.5 pt-2 border-t border-neutral-200 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-neutral-500 dark:text-neutral-400">
                       <span>미산출 시 N/A 표시</span>
                       <span className="font-mono-tabular">
                         자산 5분봉 ({corrWindow === '24h' ? '24시간' : '30일'}) · 거시 월간
@@ -534,14 +543,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                 onClick={() => setShowExplanation((prev) => !prev)}
                 aria-expanded={showExplanation}
                 aria-controls="home-network-explanation"
-                className={`inline-flex items-center gap-2 rounded border px-4 py-2 text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F2F5F7]/50 ${
+                className={`inline-flex items-center gap-2 rounded border px-4 py-2 text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-orange-500/40 ${
                   showExplanation
-                    ? 'border-[#F2F5F7]/35 bg-[#F2F5F7]/12 text-[#F2F5F7]'
-                    : 'border-[#F2F5F7]/15 bg-[#080E1A]/85 text-[#F2F5F7]/75 hover:border-[#F2F5F7]/35 hover:text-[#F2F5F7]'
+                    ? 'border-neutral-900 bg-neutral-950 text-white dark:border-neutral-200 dark:bg-neutral-100 dark:text-neutral-950'
+                    : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-600 hover:text-neutral-950 dark:hover:text-neutral-50'
                 }`}
               >
                 <BookOpen className="h-3.5 w-3.5 shrink-0" />
-                <span>설명 보기</span>
+                <span>범례 · 출처</span>
                 <ChevronUp
                   className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
                     showExplanation ? 'rotate-180' : ''
@@ -554,7 +563,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
         {/* State C Overlay: Lazy Detail Exploration */}
         {detailAssetId && (
-          <div className="relative z-20 sm:pl-44 flex-1 flex flex-col">
+          <div className="relative z-20 flex-1 flex flex-col">
             <Suspense fallback={null}>
               <LazyAssetDetailStage
                 assetId={detailAssetId}

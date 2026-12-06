@@ -18,7 +18,13 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
   const isHome = activePage === 'home';
 
   return (
-    <div className="min-h-screen bg-[#090D16] text-slate-100 flex flex-col lg:flex-row">
+    <div
+      className={`min-h-screen flex flex-col lg:flex-row ${
+        isHome
+          ? 'bg-[#090D16] text-neutral-100'
+          : 'bg-white text-neutral-950 dark:bg-neutral-950 dark:text-neutral-50'
+      }`}
+    >
       {isHome ? (
         <HomeFloatingMenu activePage={activePage} onSelectPage={onSelectPage} />
       ) : (

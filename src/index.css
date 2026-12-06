@@ -6,13 +6,72 @@
     --font-display: 'Plus Jakarta Sans', 'Noto Sans KR', system-ui, sans-serif;
     --font-sans: 'DM Sans', 'Noto Sans KR', system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --bg-page: #FFFFFF;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #FAFAFA;
+    --border-color: #E5E5E5;
+    --border-strong: #D4D4D4;
+
+    --chart-ink: #0A0A0A;
+    --chart-ink-soft: #525252;
+    --chart-axis: #737373;
+    --chart-grid: #E5E5E5;
+    --chart-grid-subtle: #EFEFEF;
+    --chart-zero: #A3A3A3;
+    --chart-dot-stroke: #FFFFFF;
+    --chart-tag-text: #FFFFFF;
+    --chart-maxpain-badge: #525252;
+    --chart-tooltip-bg: #FFFFFF;
+
+    --home-fui-white: #0A0A0A;
+    --home-fui-coral: #737373;
+    --home-fui-bg: #FFFFFF;
+    --home-fui-surface: #FFFFFF;
+    --home-fui-elevated: #FAFAFA;
+    --home-fui-hover: #FAFAFA;
+    --home-fui-selected: #FFF7ED;
+  }
+
+  .dark {
+    --bg-page: #0A0A0A;
+    --bg-surface: #121212;
+    --bg-subtle: #171717;
+    --border-color: #262626;
+    --border-strong: #404040;
+
+    --chart-ink: #FAFAFA;
+    --chart-ink-soft: #D4D4D4;
+    --chart-axis: #A3A3A3;
+    --chart-grid: #262626;
+    --chart-grid-subtle: #1F1F1F;
+    --chart-zero: #525252;
+    --chart-dot-stroke: #0A0A0A;
+    --chart-tag-text: #0A0A0A;
+    --chart-maxpain-badge: #404040;
+    --chart-tooltip-bg: #171717;
+
+    --home-fui-white: #FAFAFA;
+    --home-fui-coral: #A3A3A3;
+    --home-fui-bg: #0A0A0A;
+    --home-fui-surface: #121212;
+    --home-fui-elevated: #171717;
+    --home-fui-hover: #1E1E1E;
+    --home-fui-selected: #2A180D;
   }
 
   html {
     font-family: var(--font-sans);
-    background-color: #090D16;
-    color: #E2E8F0;
+    background-color: #FFFFFF;
+    color: #0A0A0A;
+    color-scheme: light;
     scroll-behavior: smooth;
+  }
+
+  html.dark {
+    background-color: #0A0A0A;
+    color: #FAFAFA;
+    color-scheme: dark;
   }
 
   h1, h2, h3, .font-display {
@@ -29,20 +88,26 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle dark scrollbar */
+/* Minimal neutral scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #090D16;
+  background: var(--bg-page);
 }
 ::-webkit-scrollbar-thumb {
-  background: #1E293B;
+  background: #D4D4D4;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #A3A3A3;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #404040;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #525252;
 }
 
 @keyframes pageEnterTransition {
